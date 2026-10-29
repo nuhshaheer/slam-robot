@@ -1,0 +1,55 @@
+# Slam Robot .gitignore
+# Covers the technologies this project uses or plans to use: ROS 2 (colcon), Python,
+# microcontroller firmware (Pico SDK / CMake, PlatformIO, Arduino), CAD exports, ROS bags.
+
+# --- Secrets and private configuration (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+*credentials*.json
+
+# --- Claude Code personal files (shared skills, scripts and settings.json ARE committed) ---
+.claude/settings.local.json
+CLAUDE.local.md
+
+# --- ROS 2 / colcon build output ---
+build/
+install/
+log/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# --- Microcontroller firmware build output ---
+.pio/
+cmake-build-*/
+*.elf
+*.hex
+*.map
+*.uf2
+
+# --- Large recorded data (summarize results in docs instead) ---
+bags/
+rosbag2_*/
+*.db3
+*.mcap
+
+# --- OS and editor clutter ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+*~
+.vscode/
+.idea/

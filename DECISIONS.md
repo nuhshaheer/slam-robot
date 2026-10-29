@@ -1,0 +1,223 @@
+# Decisions: Slam Robot
+
+Chronological record of significant decisions and open design questions.
+- **Statuses:** proposed (suggested or open, not decided), tentative (leaning, not final), accepted (decided by the user), rejected, superseded (replaced by a later entry).
+- Never delete an entry. When a decision changes, mark the old entry superseded and add a new one.
+- Only the user can accept a design decision. Agents may propose.
+
+History note: entries dated before 2026-10-26 come from the user's original README, which existed before any recorded session. Its earlier history is unknown.
+
+---
+
+### D-001: Project goal and concept
+- **Date:** before 2026-10-26 (original README)
+- **Status:** accepted (goal set by the user)
+- **Decision / question:** Build a robot that maps the user's room and navigates it on its own, using lidar SLAM and ROS 2. The main measured result compares raw wheel odometry with EKF-fused localization against tape-marked ground truth.
+- **Context and reasoning:** User's original project definition.
+- **Alternatives considered:** None recorded.
+- **Evidence:** Original README text (preserved in the 2026-10-26 session log).
+
+### D-002: Drive configuration (wheel layout)
+- **Date:** before 2026-10-26 (original plan); reopened 2026-10-26; confirmed open 2026-10-29
+- **Status:** tentative (undecided; leaning away from mecanum; do not assume any drive type)
+- **Decision / question:** Which drive layout? The original README planned 4-wheel mecanum. On 2026-10-26 the user said: "we don't have to use mecanum wheels, I just have them". On 2026-10-29 the user said the wheel configuration must stay undecided until confirmed. Later on 2026-10-29 the user said: "I probably won't use mecanum wheels". That's a leaning, not a final decision.
+- **Context and reasoning:** The user already owns 4 mecanum wheels and 4 gearmotors. Mecanum allows sideways motion and slips a lot, which makes the odometry-vs-EKF result larger. A 2-wheel differential drive with a caster is simpler, better documented, and handles carpet better.
+- **Alternatives considered:**
+  - 4-wheel mecanum
+  - 2-wheel differential drive + caster (2 of the owned motors)
+  - 4-wheel skid steer
+  - Two-wheel self-balancing (see D-003)
+- **Evidence:** A mecanum-on-carpet preprint (start-up deadzone about 75% wider, turning differs by direction; see RESEARCH.md). gm0 mecanum guidance. linorobot2 supports both mecanum and 2WD with the candidate parts.
+- **Recommendation history:** 2026-10-26, before the portfolio goal was stated, the assistant recommended 2WD for simplicity. Later that day, after the user stated the portfolio goal, it recommended mecanum on a hard floor and 2WD on carpet. Neither recommendation was accepted.
+- **Blocked on:** floor type and wheel/motor measurements (`steps/00-robot-design.md`), then the user's choice.
+
+### D-003: Two-wheel self-balancing robot with lidar
+- **Date:** 2026-10-26
+- **Status:** proposed (assistant recommends not combining this with the first robot; the user has not decided)
+- **Decision / question:** User asked whether a PID-balanced two-wheel robot with a lidar on top is feasible or "too much".
+- **Context and reasoning:** It's feasible, but it's a different robot, not an add-on:
+  - Mecanum wheels don't work for balancing.
+  - Balancing needs fast loops (about 200–500 Hz) on the microcontroller.
+  - The 2D lidar tilts as the robot rocks: at a 30 cm mount height and 5° lean, the beam hits the floor about 3.4 m away and creates fake walls.
+  - Falls risk damaging the lidar.
+  - It doesn't serve the mapping goal.
+- **Alternatives considered:** Build it as a second robot later, reusing the firmware, IMU, lidar and ROS setup.
+- **Evidence:** Engineering reasoning (geometry and control), not tested.
+
+### D-004: Use the Ender 3's stepper motors as drive motors
+- **Date:** 2026-10-26
+- **Status:** superseded by D-006
+- **Decision / question:** Assistant suggested using the Ender 3's NEMA 17 steppers. Step counting replaces encoders, and the parts are already owned.
+- **Context and reasoning:** Superseded the same day after the user stated the portfolio and learning goal. DC motors with encoders teach closed-loop PID, which is more job-relevant. The printer is also needed to print the chassis.
+- **Alternatives considered:** DC gearmotors with encoders (D-006).
+- **Evidence:** Reasoning only.
+
+### D-005: Encoder approach
+- **Date:** 2026-10-26
+- **Status:** proposed (blocked on the rear-shaft check)
+- **Decision / question:** How to get wheel rotation feedback for the owned gearmotors?
+- **Context and reasoning:** If the motor has a rear shaft stub, add magnetic hall quadrature encoders (~$50 for 4, estimate). If not, buy matching gearmotors with built-in hall encoders (~$120, estimate), with the same body and a 6 mm D-shaft so the wheels still fit.
+- **Alternatives considered:** Slotted optical disks (rejected as too coarse; lidarbot replaced them). Stepper motors (D-004, superseded).
+- **Evidence:** lidarbot project notes (RESEARCH.md). Prices are rough marketplace estimates.
+
+### D-006: Keep DC gearmotors with encoders and per-wheel speed PID; the Ender 3 stays a printer
+- **Date:** 2026-10-26
+- **Status:** proposed
+- **Decision / question:** Drive with the owned 12 V DC gearmotors plus encoders, with a speed PID loop per wheel on the microcontroller.
+- **Context and reasoning:** Closed-loop motor control is a core learning goal and is job-relevant. The motors are already owned, and the printer is needed for the chassis.
+- **Alternatives considered:** Ender 3 steppers (D-004).
+- **Evidence:** Reasoning. linorobot2 uses the same pattern (PID gains Kp 0.6, Ki 0.8, Kd 0.5 as a starting point).
+
+### D-007: Project purpose is portfolio and learning
+- **Date:** 2026-10-26
+- **Status:** accepted (user statement)
+- **Decision / question:** User: "it's just a learning opportunity for a portfolio project ... to improve my engineering knowledge and chance to get a job."
+- **Context and reasoning:** This favors measured results, self-written components (firmware, exploration) and clear write-ups over quick shortcuts.
+- **Alternatives considered:** None.
+- **Evidence:** User statement.
+
+### D-008: Buy parts only when their step comes up
+- **Date:** 2026-10-26
+- **Status:** accepted (user statement)
+- **Decision / question:** User: "the worst thing we can do is to buy parts that won't be used."
+- **Context and reasoning:** The buying plan in `docs/ROADMAP.md` is staged by build step.
+- **Alternatives considered:** Buy everything up front (rejected).
+- **Evidence:** User statement.
+
+### D-009: Lidar model
+- **Date:** before 2026-10-26 (original README listed RPLIDAR C1); price-checked 2026-10-26
+- **Status:** tentative (not purchased)
+- **Decision / question:** RPLIDAR C1 (~$80–100).
+- **Context and reasoning:** Supported by linorobot2 and `sllidar_ros2`. The LD19 alternative was not cheaper in the US ($104–141).
+- **Alternatives considered:** LD19/LD06, RPLIDAR A1. A hobbyist wiki says the A1 needs tighter power and is not ideal for a first robot.
+- **Evidence:** Vendor listings and project wikis (RESEARCH.md, "Price checks").
+
+### D-010: Microcontroller and quantity
+- **Date:** 2026-10-26
+- **Status:** tentative
+- **Decision / question:** One Raspberry Pi Pico 2 or Pico 2 W (a second as an optional spare), not the original "Pico 2 W ×2–3".
+- **Context and reasoning:** One Pico can run all motors, encoders (via PIO) and the IMU. linorobot2 runs everything on one board. Wi-Fi micro-ROS is not recommended on the Pico.
+- **Alternatives considered:** The owned Arduino (limited interrupt pins for 4 quadrature encoders; kept for bench tests). ESP32.
+- **Evidence:** linorobot2_hardware README.
+
+### D-011: Software stack and build order
+- **Date:** 2026-10-26 (revised 2026-10-27)
+- **Status:** proposed
+- **Decision / question:** Use ROS 2 with slam_toolbox (mapping), Nav2 (navigation) and robot_localization (EKF). Changes to the original build order:
+  - simulate first
+  - EKF before SLAM
+  - add autonomous frontier exploration
+  - measure three estimates (odometry, EKF, SLAM)
+- **Context and reasoning:**
+  - Simulating first lets the whole software stack be learned for free.
+  - SLAM and Nav2 consume the EKF's output.
+  - Without exploration, "maps the room on its own" means a person drives it.
+  - Hobby builds never quantify the EKF gain, so measuring it is the differentiator.
+- **Alternatives considered:** The original order (EKF last, no exploration, two-way comparison), which this supersedes as a plan.
+- **Evidence:** linorobot2, lidarbot, the RBE 3002 projects, and the encoder vs. EKF thesis (RESEARCH.md).
+
+### D-012: How the microcontroller talks to ROS 2
+- **Date:** 2026-10-26
+- **Status:** proposed
+- **Decision / question:** A custom serial protocol plus a ros2_control hardware interface (recommended: industry-standard, teaches more) or micro-ROS on the Pico (faster to get running; linorobot2's approach)?
+- **Alternatives considered:** Both listed above.
+- **Evidence:** lidarbot and Articulated Robotics use ros2_control; linorobot2 uses micro-ROS.
+
+### D-013: Development operating system
+- **Date:** 2026-10-26; user comment 2026-10-27
+- **Status:** tentative (on hold by the user)
+- **Decision / question:** Ubuntu 24.04 + ROS 2 Jazzy, dual-booted with Windows (recommended), or Linux only. User, 2026-10-27: "I'll probably change this PC to a linux or smth", then asked to hold until the robot design is done.
+- **Context and reasoning:** Nav2 and slam_toolbox are built for Ubuntu. WSL2 works, but USB passthrough for the microcontroller and lidar adds hassle. Ubuntu 26.04 + ROS 2 Lyrical is the fallback if the new laptop hardware needs a newer kernel.
+- **Alternatives considered:** WSL2. Linux only. Ubuntu 26.04 + Lyrical.
+- **Evidence:** Laptop check (2026-10-27). Official install docs (`steps/01-laptop-setup.md`).
+
+### D-014: Demo phases, mission manager and autonomous exploration
+- **Date:** 2026-10-27
+- **Status:** proposed
+- **Decision / question:** Model the final demo on WPI's RBE 3002 final project:
+  1. Explore an unknown room until the map is complete, and save it.
+  2. Return to start.
+  3. Drive to a goal someone else picks at random.
+
+  Write the frontier exploration node and a state-machine mission manager yourself.
+- **Context and reasoning:** The user shared two RBE 3002 projects as inspiration. It gives a clear, testable demo script.
+- **Alternatives considered:** Manual driving during mapping (doesn't meet "on its own"). Using `m-explore-ros2` as is (kept as a fallback).
+- **Evidence:** Kai Nakamura portfolio page; Team 15 report (RESEARCH.md).
+
+### D-015: Design the robot before setting up the laptop
+- **Date:** 2026-10-27
+- **Status:** accepted (user-directed)
+- **Decision / question:** User: "hold on ... we still need to do more research. First we need to think of the robot design itself."
+- **Context and reasoning:** Design became Step 0 and laptop setup Step 1 (`docs/ROADMAP.md`).
+- **Alternatives considered:** Laptop setup first (the previous plan).
+- **Evidence:** User statement.
+
+### D-016: Chassis design approach
+- **Date:** 2026-10-27
+- **Status:** proposed
+- **Decision / question:** Proposed design:
+  - two decks
+  - battery low and centered
+  - lidar as the highest point, with its scan plane low (~15–20 cm)
+  - flat plywood or acrylic plates with 3D-printed PETG brackets (the Ender 3 bed is too small for a one-piece frame)
+  - CAD in Onshape, exported to URDF with onshape-to-robot
+  - only if a 4-wheel layout is chosen: a lockable pivoting rear axle so all wheels stay on the floor
+- **Alternatives considered:** Fully printed frame in pieces. Aluminum extrusion. Fusion 360 (doesn't run on Linux). FreeCAD. Rigid 4-wheel frame. Independent springs.
+- **Evidence:** TurtleBot3 and Yahboom X3 reference designs, gm0, suspension threads, PLA/PETG reports (RESEARCH.md "Robot design references").
+
+### D-017: Project name and repository
+- **Date:** 2026-10-29
+- **Status:** accepted (user)
+- **Decision / question:** Project name "Slam Robot". GitHub repository `slam-robot`, description "Documentation, software, and development of the Slam Robot project." The local folder `1 - Mecanum SLAM Robot` is to be renamed `slam robot` (user request, 2026-10-29).
+- **Context and reasoning:** User request. The rename is done by the user after closing VS Code and Claude Code, because Windows can't rename a folder that a running program is using, and renaming it mid-session would cut the session off. Git and the remote are unaffected by renaming the folder. Until the rename is done, the old name is only a leftover and does not imply a drive decision.
+- **Alternatives considered:** None.
+- **Evidence:** Repository created 2026-10-29 (`gh repo view`).
+
+### D-018: Agents never push; the user pushes manually
+- **Date:** 2026-10-29
+- **Status:** accepted (user requirement)
+- **Decision / question:** Claude must never push, publish or upload to GitHub. Agents may fetch and safely fast-forward pull. Agents don't commit unless the user explicitly asks.
+- **Context and reasoning:** User wants to execute every push. Enforced in depth:
+  - `permissions.deny` rules for `git push` (and similar) in `.claude/settings.json`
+  - a PreToolUse hook (`.claude/hooks/guard_no_push.sh`) that catches compound and indirect forms
+  - an `ask` rule on `git commit`
+- **Alternatives considered:** Instructions only (weaker). Deny rules only (miss `git -C dir push` and compound commands).
+- **Evidence:** Hook test cases in `.claude/scripts/tests/test_agent_scripts.sh`.
+
+### D-019: Handoff system: documentation structure, /catchup and /wrap
+- **Date:** 2026-10-29
+- **Status:** accepted (structure requested by the user; implementation details chosen by the agent)
+- **Decision / question:** Documentation files:
+  - `PROJECT_STATUS.md`: current state
+  - `PROJECT_BACKGROUND.md`: durable context
+  - `DECISIONS.md`: decision record
+  - `TODO.md`: actionable tasks
+  - `docs/sessions/`: one log per session plus an index
+
+  `/catchup` and `/wrap` are project skills in `.claude/skills/`. The Git-safety and doc-validation steps are deterministic bash scripts (`.claude/scripts/`) covered by a test suite, not left to the agent's judgment.
+- **Alternatives considered:** Legacy `.claude/commands/*.md` files (still supported; skills are preferred and allow supporting files). Instructions without scripts (less reliable).
+- **Evidence:** Claude Code skills documentation (code.claude.com/docs/en/skills), checked 2026-10-29. Test results in the 2026-10-29 session log.
+
+### D-020: GitHub repository visibility
+- **Date:** 2026-10-29
+- **Status:** tentative (agent default; user to decide)
+- **Decision / question:** Created as **private**. For the portfolio it will probably become public later: `gh repo edit nuhshaheer-2007/slam-robot --visibility public --accept-visibility-change-consequences`, or GitHub → Settings → Danger Zone.
+- **Context and reasoning:** Private exposes nothing while the setup is reviewed, and it's reversible.
+- **Alternatives considered:** Public from the start.
+- **Evidence:** `gh repo view` shows `"visibility":"PRIVATE"`.
+
+### D-021: Keep the project folder in OneDrive
+- **Date:** 2026-10-29
+- **Status:** tentative
+- **Decision / question:** The Git repository was created in the existing OneDrive folder, not moved, to preserve the user's structure.
+- **Context and reasoning:** Git inside OneDrive usually works on a single machine, but sync can lock files. GitHub becomes the backup of record. After the planned Linux move, the user will clone from GitHub.
+- **Alternatives considered:** Move the repo to a non-synced folder such as `C:\dev\slam-robot`.
+- **Evidence:** Known OneDrive/Git interaction issues (general knowledge, not observed here yet).
+
+### D-022: Raspberry Pi 5 is optional and bought last
+- **Date:** 2026-10-26
+- **Status:** proposed
+- **Decision / question:** Start tethered to the laptop. Buy an onboard computer only when untethered operation is needed.
+- **Context and reasoning:** Pi 5 prices rose in 2026 (4 GB about $110, 8 GB about $175 as of April 2026, against the README's ~$80 estimate). It needs a real 5 V 5 A supply, or its USB ports (and the lidar) are limited to 600 mA.
+- **Alternatives considered:** Buy the Pi 5 at the start. Use another onboard computer.
+- **Evidence:** Price reports and the Raspberry Pi power whitepaper (RESEARCH.md).

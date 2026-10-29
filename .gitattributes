@@ -1,0 +1,17 @@
+# Normalize line endings in the repository (LF), let Git convert for the OS on checkout.
+* text=auto
+
+# Shell and Python scripts must stay LF even on Windows, or bash/python fail ("\r: command not found").
+*.sh   text eol=lf
+*.py   text eol=lf
+
+# Binary files: never convert or diff as text.
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.stl  binary
+*.step binary
+*.stp  binary
+*.3mf  binary
+*.uf2  binary

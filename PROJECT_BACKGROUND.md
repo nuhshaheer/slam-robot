@@ -1,0 +1,102 @@
+# Project background: Slam Robot
+
+Durable context that future agents should not have to rediscover. Current state lives in `PROJECT_STATUS.md`; decisions and their status in `DECISIONS.md`; detailed research and sources in `RESEARCH.md`.
+
+## 1. Motivation and purpose
+- **Portfolio and learning project.** The user wants to improve their engineering knowledge and their chances of getting a job (D-007). They are learning robotics, ROS and Git, and prefer plain-language, step-by-step explanations.
+- **Goal:** get a robot to map the user's room and navigate it on its own (D-001).
+
+## 2. Requirements
+
+### Confirmed (stated by the user)
+| Requirement | Source |
+|---|---|
+| Map the user's room and navigate it on its own | Original README (D-001) |
+| Measured localization result against tape-marked ground truth (originally: raw wheel odometry vs. EKF fusion) | Original README (D-001) |
+| Portfolio quality: shows real engineering and learning | 2026-10-26 (D-007) |
+| Don't buy parts that won't be used; buy in stages | 2026-10-26 (D-008) |
+| Design the robot before setting up the computer | 2026-10-27 (D-015) |
+| Project name "Slam Robot"; GitHub repo `slam-robot` | 2026-10-29 (D-017) |
+| Agents never push to GitHub; the user pushes manually | 2026-10-29 (D-018) |
+| Drive configuration stays undecided until the user confirms it; currently leaning away from mecanum | 2026-10-29 (D-002) |
+
+### Ideas under consideration (not confirmed)
+- Autonomous frontier exploration so mapping needs no human driver (D-014).
+- RBE 3002-style demo phases: explore until the map is complete, return home, reach a random goal (D-014).
+- A three-way localization comparison: odometry vs. EKF vs. SLAM (D-011).
+- Simulating in Gazebo before buying hardware (D-011).
+- An optional onboard computer for untethered operation (D-022).
+- A two-wheel self-balancing robot as a possible later, separate project (D-003).
+
+## 3. Constraints
+- **Owned hardware** (user-reported, not yet measured):
+  - 4× 12 V 200 RPM DC gearmotors (1:24, 0.5 A, 6 mm D-shaft)
+  - 4× mecanum wheels
+  - 4× L298N driver boards
+  - an Arduino (model unknown)
+  - a breadboard
+  - a Creality Ender 3 printer
+- **Printer bed:** about 220 × 220 mm on a standard Ender 3 (variant unconfirmed). This limits one-piece printed frames.
+- **Budget:** buy only what each step needs (D-008). Planned purchases total roughly $255–325 before any onboard computer (estimates, `docs/ROADMAP.md`).
+- **Development computer:** one Windows 11 laptop (section 7). Nav2 and slam_toolbox target Ubuntu, so Linux is planned (D-013).
+- **Environment:** the user's room. The floor type (carpet vs. hard floor) is **unknown**, and it matters for the drive choice.
+
+## 4. Hardware options and trade-offs
+
+### Drive configuration (D-002, undecided)
+| Option | Pros | Cons |
+|---|---|---|
+| 4-wheel mecanum | Owned; moves sideways; distinctive demo; large odometry error makes the EKF gain easy to show | More complex; poor on carpet (start-up deadzone, direction-dependent turning); all 4 wheels must stay on the floor (may need a pivoting axle); fewer tutorials |
+| 2-wheel differential + caster | Simplest; most ROS tutorials and examples; good on carpet; uses 2 owned motors | Needs regular wheels (~$10–15 or printed) and a caster; smaller odometry error |
+| 4-wheel skid steer | Uses all 4 motors; sturdy | Wheels scrub when turning; odometry for turns is poor |
+| Two-wheel self-balancing | Impressive control project | A different robot; the lidar tilts as it rocks; risky for the lidar; doesn't serve the mapping goal (D-003) |
+
+### Other parts (candidates, see `RESEARCH.md` for sources and prices)
+- **Motors:** keep the owned DC gearmotors with encoders and per-wheel PID (D-006). The Ender 3 steppers were considered and dropped (D-004).
+- **Encoders:** depends on whether the motors have a rear shaft stub (D-005). Use hall/magnetic quadrature encoders, not slotted disks.
+- **Lidar:** RPLIDAR C1, ~$80–100 (D-009). LD19 was not cheaper in the US.
+- **Microcontroller:** one Raspberry Pi Pico 2 / 2 W (D-010). Its PIO hardware reads quadrature encoders. The owned Arduino is for bench tests.
+- **Motor drivers:** the owned L298N boards work. They drop about 2 V, which lowers top speed; that's acceptable indoors. A newer driver isn't needed.
+- **IMU:** MPU-6050 (~$5). Fuse only its gyro turn rate; skip the magnetometer indoors.
+- **Power:** 3S LiPo, balance charger, 5 V 5 A buck converter, switch, fuse, LiPo voltage alarm, capacitors.
+- **Onboard computer:** optional and last (D-022). A Raspberry Pi 5 now costs about $110 for 4 GB and needs a real 5 V 5 A supply.
+
+## 5. Software direction (tentative)
+ROS 2 (Jazzy on Ubuntu 24.04 proposed) with:
+- slam_toolbox (mapping)
+- Nav2 (navigation)
+- robot_localization (EKF)
+- ros2_control, or micro-ROS, to reach the microcontroller (D-012)
+- Gazebo for simulation
+- CAD in Onshape, exported to URDF with onshape-to-robot (D-016)
+
+The full proposed plan is in `docs/ROADMAP.md`.
+
+## 6. Research, references and inspiration
+- `RESEARCH.md`: similar projects, lessons, design references and price checks, with sources.
+  - **linorobot2:** the closest open-source match. It supports Pico 2 W, mecanum and 2WD, MPU-6050, L298-style drivers, RPLIDAR C1, EKF, slam_toolbox and Nav2.
+  - **lidarbot:** a clean ros2_control example. It never quantified its EKF gain.
+- **Inspiration from WPI RBE 3002** (shared by the user):
+  - Kai Nakamura's "Autonomous Mapping Robot" portfolio page: frontier exploration, A*, pure pursuit.
+  - Team 15's final report (Haahr, Morris, Shin, Dec 2021). The user shared the PDF in chat; it isn't stored in the repo. It covers frontier finding with OpenCV, A* in C-space, a localization helper, and state-machine controllers. Their lessons are summarized in `RESEARCH.md`.
+- Step guides:
+  - `steps/00-robot-design.md`: measurements, requirements, layout options
+  - `steps/01-laptop-setup.md`: Ubuntu and ROS 2 install guide; commands checked against the official docs, not yet run
+
+## 7. Development environment
+- **Laptop:** Lenovo 83LY, Intel i9-14900HX, 32 GB RAM, NVIDIA RTX 5070 Laptop GPU, 1 TB SSD (296 GB free on 2026-10-27), Windows 11 Home, UEFI + GPT. Fast Startup on. Encryption query returned "not encrypted".
+- **Tools (2026-10-29):** Git 2.54.0.windows.1 (`core.autocrlf=true`, credential manager), GitHub CLI 2.97.0 logged in as `nuhshaheer-2007`, Python 3.13.9 (`python`) and 3.14.3 (`python3`), Claude Code 2.1.201 in VS Code, Git Bash 5.3. No jq. No Linux or ROS yet.
+- **Project folder:** `C:\Users\nuhbm\OneDrive\Desktop\nuhs projects\`, renamed from `1 - Mecanum SLAM Robot` to `slam robot` (rename pending on 2026-10-29, D-017). It is synced by OneDrive (D-021).
+- **GitHub:** `https://github.com/nuhshaheer-2007/slam-robot`, private (D-020), branch `main`.
+
+## 8. Important discoveries and lessons learned
+- The mapping goal needs autonomous exploration, or a person ends up driving the robot during mapping.
+- Hobby builds claim the EKF helps but never measure it. Measuring it is the portfolio differentiator.
+- A 2D lidar sees one horizontal slice. Low obstacles (chair bases, cables) are invisible, and mirrors and glass look like open space. Keep the lidar as the robot's highest point and as low as practical.
+- Mecanum slips more when strafing, struggles on carpet, and needs every wheel on the floor.
+- A misconfigured EKF can be worse than raw odometry. Always compare against raw odometry.
+- The two RBE 3002 teams found integration the hardest part, along with noise and position jumps from SLAM corrections. Team 15 broke their robot by running the simulator while the real robot was on. Use a separate `ROS_DOMAIN_ID` for each.
+- Windows path length: deeply nested folders can exceed Windows' 260-character limit. The agent test suite hit this on 2026-10-29 and fixed it with short folder names and `core.longpaths`.
+
+## 9. History before the first recorded session
+The project started with a README written by the user before 2026-10-26: a 4-wheel mecanum SLAM robot with ROS 2, a parts list, a 10-step build order, and the odometry-vs-EKF deliverable. Its content is preserved in `docs/sessions/2026-10-26-planning-and-research.md`. Nothing earlier is known.
