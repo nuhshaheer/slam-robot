@@ -1,7 +1,7 @@
 # Project status: Slam Robot
 
-**Last updated:** 2026-10-29 (session `2026-10-29-github-setup`)
-**Last local commit:** none yet. The first commit has not been made; the user reviews, commits and pushes it.
+**Last updated:** 2026-11-07 (session `2026-11-07-drake-research-and-rename`)
+**Last commit:** `9d58fb5` "Set up Slam Robot repo: project docs, handoff system, /catchup and /wrap" (2026-10-29), pushed by the user. `origin/main` points to it.
 
 This file describes the project **as it actually exists**. For the intended design, see `docs/ROADMAP.md` and `steps/`. Status words follow `CLAUDE.md`.
 
@@ -45,16 +45,19 @@ None built. Proposed architecture (**Tentative**, see `docs/ROADMAP.md`): a lapt
   - `.claude/scripts/tests/test_agent_scripts.sh`: tests for the scripts and hook
   - `.claude/hooks/guard_no_push.sh` + `guard_no_push.py`: blocks agent pushes
   - `.claude/settings.json`: permission deny/ask rules and the hook registration
-- **Development tools on the laptop** (checked 2026-10-29): Git 2.54.0.windows.1, GitHub CLI 2.97.0 (logged in as `nuhshaheer-2007`), Python 3.13.9 (`python`) and 3.14.3 (`python3`), Claude Code 2.1.201, Git Bash 5.3. Not installed: Linux, ROS 2, Gazebo, jq.
-- **Git:** local repo on `main`. Remote `origin` = `https://github.com/nuhshaheer-2007/slam-robot` (private, empty until the user's first push). `.gitattributes` keeps `*.sh` and `*.py` LF.
+- **Development tools on the laptop** (checked 2026-10-29): Git 2.54.0.windows.1, GitHub CLI 2.97.0 (logged in as `nuhshaheer`; `gh api user` confirms it on 2026-11-05, while `gh auth status` still shows the old cached name `nuhshaheer-2007`), Python 3.13.9 (`python`) and 3.14.3 (`python3`), Claude Code 2.1.201, Git Bash 5.3. Not installed: Linux, ROS 2, Gazebo, jq, Drake.
+- **Git:** local repo on `main`, tracking `origin/main`. Remote `origin` = `https://github.com/nuhshaheer/slam-robot` (private). The account was renamed from `nuhshaheer-2007` before 2026-11-05; the old URL redirects. `.gitattributes` keeps `*.sh` and `*.py` LF.
 
 ## 6. Implemented features
 - Project documentation and handoff system (this file set, session logs, `/catchup`, `/wrap`).
 - No robot features.
 
 ## 7. Verified
-- GitHub repository `nuhshaheer-2007/slam-robot` exists, private, with the requested description: `gh repo view`, 2026-10-29.
+- GitHub repository exists, private, with the requested description: `gh repo view`, 2026-10-29 (as `nuhshaheer-2007/slam-robot`) and 2026-11-05 (as `nuhshaheer/slam-robot`).
 - Local repository connected to it: `git ls-remote origin` and `git fetch origin` succeed (authenticated read of a private repo), 2026-10-29.
+- First commit pushed: on 2026-11-05, `git_sync.sh` fetched from GitHub and reported `up-to-date` (0 ahead, 0 behind), and `origin/main` is `9d58fb5`.
+- `/catchup` started by the user as a slash command, 2026-11-05: synced, read the docs, ran `check_docs.sh` (0 failures), and found the stale push status and the old username.
+- `/wrap` started by the user as a slash command, 2026-11-07: ran `repo_audit.sh` (no secrets, 8 candidate files), updated the docs, wrote `docs/sessions/2026-11-07-drake-research-and-rename.md` and its index row, and passed `check_docs.sh`.
 - Helper scripts and push-guard hook: test suite `bash .claude/scripts/tests/test_agent_scripts.sh` → 79 passed, 0 failed, 2026-10-29. It covers sync safety cases (behind, ahead, diverged, overlapping local edits, untracked collisions, paths with spaces, offline, empty remote), the doc checks, the secret and CRLF audit, and push-detection cases.
 - Push-guard hook active in a live Claude Code session, 2026-10-29. A disguised push (`git -C <missing dir> push`) was blocked before it ran.
 - `/catchup` works in a **fresh** Claude Code session, 2026-10-29: `claude -p "/catchup"` with edits disabled. It found and ran the command, read the docs in order, gave a correct handoff summary, flagged a real discrepancy (today's session log was missing at that moment; since fixed), and changed nothing. Two runs. In headless mode, the helper scripts were not pre-approved by the skill's `allowed-tools` (they waited for approval). The same permission pattern works as an explicit allow rule (verified), so the fix is user-side (section 9).
@@ -62,14 +65,13 @@ None built. Proposed architecture (**Tentative**, see `docs/ROADMAP.md`): a lapt
 - Laptop hardware specs (section 4).
 
 ## 8. Implemented, unverified
-- `/wrap` launched by the user as a slash command: not yet run that way. This session can't launch it, because the skills are user-only and were created mid-session.
 - The `permissions.deny` and `ask` rules on their own: not tested separately, since the hook blocks the same commands first.
-- `git pull` against the real GitHub remote: not possible until the remote has a commit. The fast-forward logic is verified only against local stand-in repositories.
+- A real fast-forward pull from GitHub: fetching from the real remote works (2026-11-05), but no incoming commits have needed pulling yet. The fast-forward logic is verified only against local stand-in repositories.
 
 ## 9. Bugs, limitations and blockers
 - **Blocked:** drive configuration decision. Needs the floor type, wheel and motor measurements, and the user's choice.
 - **Blocked:** encoder purchase. Needs the motor rear-shaft check.
-- **Blocked:** the GitHub history starts only when the user makes and pushes the first commit.
+- **Pending (user):** the folder rename from `1 - Mecanum SLAM Robot` to `slam robot` (D-017). Not done as of 2026-11-07.
 - **Limitation:** the project folder is inside OneDrive. OneDrive sync can occasionally lock Git files.
 - **Limitation:** the push-guard hook can block harmless shell commands that contain `git push` as code (for example a heredoc). Use the Write tool for file content.
 - **Limitation:** a new top-level `.claude/skills/` folder isn't picked up by a Claude Code session that was already running. Start a new session, or run `/reload-skills`. (The settings and hook did load live in this session.)
@@ -85,16 +87,18 @@ See `DECISIONS.md`:
 - **D-013** development OS
 - **D-016** chassis design approach
 - **D-020** repository visibility
+- **D-023** whether and how to use Drake (pydrake) for learning
 
 ## 11. Test results and measurements
 - No robot tests or hardware measurements yet.
 - Agent tooling test results: section 7.
 
 ## 12. Highest-priority next steps
-1. **User:** review and push the first commit (commands in the latest session log).
+1. **User:** rename the project folder (with VS Code closed; steps in the 2026-10-29 session log).
 2. **User:** fill in the measurement tables in `steps/00-robot-design.md` (motors, wheels, room, printer), including the floor type and the motor rear-shaft check.
 3. Decide the drive configuration with the user (D-002), then the encoder approach (D-005).
 4. Decide the development OS approach (D-013) and follow `steps/01-laptop-setup.md`.
+5. **User:** describe the separate RL project (task, simulator, progress, OS) and choose whether and how to use Drake (D-023). Not blocking the robot.
 
 ## 13. Last update
-2026-10-29, session `2026-10-29-github-setup`, Claude session `9e708631-c6fd-4c94-8bde-4105391d9fe3`. No local commit yet.
+2026-11-07, session `2026-11-07-drake-research-and-rename` (Claude session `e681a180-4fc8-4c50-8cfd-a6b4b309bb49`, started 2026-11-05). Not committed yet. Previous: 2026-10-29, session `2026-10-29-github-setup`.

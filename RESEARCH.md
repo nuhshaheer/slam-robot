@@ -61,6 +61,17 @@ Much of this was researched while 4-wheel mecanum was the default plan. The driv
 | Raspberry Pi 5 | 4GB ~$110, 8GB ~$175 after the April 2026 increase (was $60 / $80) | [Liliputing](https://liliputing.com/?p=198888), [Gigazine](https://www.gigazine.net/gsc_news/en/20260402-raspberry-pi-price-increases) |
 | Pi 5 power | Needs 5V 5A, or USB ports are limited to 600 mA (the lidar runs on USB) | [Raspberry Pi whitepaper](https://pip-assets.raspberrypi.com/categories/685-app-notes-guides-whitepapers/documents/RP-009856-WP-1-USB%20Power%20delivery%20on%20Raspberry%20Pi%205.pdf) |
 
+## Drake (pydrake), checked 2026-11-05
+Looked into because the user wants to learn Drake (D-023). Nothing installed or tried yet.
+- **What it is:** a C++ robotics toolbox from MIT and Toyota Research Institute, used mostly from Python (pydrake). It's not a separate language. Tagline: "model-based design and verification for robotics". Strong at dynamics modeling, control design (for example LQR), trajectory optimization, contact simulation and manipulation. No SLAM or navigation stack.
+- **Platforms:** pip install on Ubuntu 24.04 x86_64 (Python 3.12; 3.13–3.14 via pip) and macOS arm64. Windows isn't listed, so this laptop needs WSL2 (an unofficial community route) or the planned Ubuntu install. [Drake installation](https://drake.mit.edu/installation.html)
+- **ROS 2 bridge:** `drake-ros` is experimental. Its listed configurations are Humble (Ubuntu 22.04) and Rolling, not Jazzy. [drake-ros](https://github.com/RobotLocomotion/drake-ros)
+- **Mobile robots:** no official differential-drive example found. A Stack Overflow answer points to the PR2 example, which models the base as x, y and rotation joints. [Stack Overflow archive](https://kiwix.lema.org/stackoverflow.com_en_all_2023-11/questions/62052183/differential-drive-robot-simulation-in-drake)
+- **Estimation:** `pydrake.systems.estimators` has a Luenberger observer and a steady-state Kalman filter for linear systems. No ready-made EKF was found in the pages checked. [pydrake.systems.estimators](https://drake.mit.edu/pydrake/pydrake.systems.estimators.html)
+- **Reinforcement learning:** `pydrake.gym` (experimental) wraps a Drake simulation as a Gymnasium environment for Stable-Baselines3, with cart-pole and box flip-up examples. [pydrake.gym](https://drake.mit.edu/pydrake/pydrake.gym.html), [drake-gym examples](https://github.com/ggould-tri/drake-gym), [Robotic Manipulation: environments](https://manipulation.mit.edu/environments.html)
+- **Drake vs. MuJoCo for RL:** no head-to-head benchmark found. Reviews name MuJoCo the leading RL simulator and find it faster; Drake is positioned for model-based control and accurate contact. [arXiv 2103.04616](https://arxiv.org/pdf/2103.04616), [arXiv 2407.08590](https://arxiv.org/abs/2407.08590v2)
+- **Learning material:** Russ Tedrake's free MIT course notes, *Underactuated Robotics* (underactuated.mit.edu) and *Robotic Manipulation* (manipulation.mit.edu), both use Drake.
+
 ## Other references
 - `mecanum_drive_controller` in ros2_controllers (Jazzy): [docs.ros.org](https://docs.ros.org/en/jazzy/p/mecanum_drive_controller/__PACKAGE.html)
 - PIO quadrature decoding on the Pico: [MicroPython forum thread](https://forum.micropython.org/viewtopic.php?p=66659), [PicoEncoder library](https://reference.arduino.cc/reference/en/libraries/picoencoder)

@@ -115,13 +115,13 @@ The last line installs VS Code.
 
 ## Part F: Get the project from GitHub (~10 min)
 
-The GitHub repository already exists (`nuhshaheer-2007/slam-robot`, created 2026-10-29), and it's the main copy of the project. Make sure everything from Windows is committed and pushed **before** switching over. Then on Ubuntu:
+The GitHub repository already exists (`nuhshaheer/slam-robot`, created 2026-10-29 under the account's old name `nuhshaheer-2007`), and it's the main copy of the project. Make sure everything from Windows is committed and pushed **before** switching over. Then on Ubuntu:
 ```bash
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"   # GitHub's noreply address keeps your email private
 gh auth login                                       # pick GitHub.com, HTTPS, log in with browser
 mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
-gh repo clone nuhshaheer-2007/slam-robot
+gh repo clone nuhshaheer/slam-robot
 cd slam-robot
 bash .claude/scripts/tests/test_agent_scripts.sh   # should end with "0 failed"
 ```

@@ -15,7 +15,7 @@ A small mobile robot that maps a room with a 2D lidar (SLAM) and then navigates 
 - **Robot development:** follow [steps/01-laptop-setup.md](steps/01-laptop-setup.md) (Ubuntu 24.04 + ROS 2 Jazzy). Its commands were taken from the official docs but **have not been run on this project's laptop yet**.
 - **Agent workflow (Windows or Linux):**
   ```bash
-  git clone https://github.com/nuhshaheer-2007/slam-robot.git   # not tested yet: the repo is empty until the first push
+  git clone https://github.com/nuhshaheer/slam-robot.git        # clone not tested yet; the first commit is on GitHub
   cd slam-robot
   bash .claude/scripts/tests/test_agent_scripts.sh               # verified 2026-10-29 on the Windows laptop
   ```
@@ -59,4 +59,4 @@ git commit -m "Short summary of the session"
 git push                       # the very first push is: git push -u origin main
 ```
 
-Success looks like: `git status` says "Your branch is up to date with 'origin/main'", and the commit appears at https://github.com/nuhshaheer-2007/slam-robot/commits/main.
+Success looks like: `git status` says "Your branch is up to date with 'origin/main'", and the commit appears at https://github.com/nuhshaheer/slam-robot/commits/main.

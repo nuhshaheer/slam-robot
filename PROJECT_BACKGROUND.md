@@ -27,6 +27,7 @@ Durable context that future agents should not have to rediscover. Current state 
 - Simulating in Gazebo before buying hardware (D-011).
 - An optional onboard computer for untethered operation (D-022).
 - A two-wheel self-balancing robot as a possible later, separate project (D-003).
+- Learning Drake (pydrake), either inside this project (motor model and PID tuning) or in a separate project (D-023). The user also has a separate reinforcement-learning project outside this repo; its details are unknown.
 
 ## 3. Constraints
 - **Owned hardware** (user-reported, not yet measured):
@@ -85,9 +86,9 @@ The full proposed plan is in `docs/ROADMAP.md`.
 
 ## 7. Development environment
 - **Laptop:** Lenovo 83LY, Intel i9-14900HX, 32 GB RAM, NVIDIA RTX 5070 Laptop GPU, 1 TB SSD (296 GB free on 2026-10-27), Windows 11 Home, UEFI + GPT. Fast Startup on. Encryption query returned "not encrypted".
-- **Tools (2026-10-29):** Git 2.54.0.windows.1 (`core.autocrlf=true`, credential manager), GitHub CLI 2.97.0 logged in as `nuhshaheer-2007`, Python 3.13.9 (`python`) and 3.14.3 (`python3`), Claude Code 2.1.201 in VS Code, Git Bash 5.3. No jq. No Linux or ROS yet.
-- **Project folder:** `C:\Users\nuhbm\OneDrive\Desktop\nuhs projects\`, renamed from `1 - Mecanum SLAM Robot` to `slam robot` (rename pending on 2026-10-29, D-017). It is synced by OneDrive (D-021).
-- **GitHub:** `https://github.com/nuhshaheer-2007/slam-robot`, private (D-020), branch `main`.
+- **Tools (2026-10-29):** Git 2.54.0.windows.1 (`core.autocrlf=true`, credential manager), GitHub CLI 2.97.0 logged in as `nuhshaheer` (account renamed from `nuhshaheer-2007` before 2026-11-05), Python 3.13.9 (`python`) and 3.14.3 (`python3`), Claude Code 2.1.201 in VS Code, Git Bash 5.3. No jq. No Linux or ROS yet.
+- **Project folder:** `C:\Users\nuhbm\OneDrive\Desktop\nuhs projects\`, to be renamed from `1 - Mecanum SLAM Robot` to `slam robot` (D-017; still pending on 2026-11-07). It is synced by OneDrive (D-021).
+- **GitHub:** `https://github.com/nuhshaheer/slam-robot`, private (D-020), branch `main`. Created 2026-10-29 under the old account name `nuhshaheer-2007`; old URLs redirect.
 
 ## 8. Important discoveries and lessons learned
 - The mapping goal needs autonomous exploration, or a person ends up driving the robot during mapping.
@@ -96,6 +97,7 @@ The full proposed plan is in `docs/ROADMAP.md`.
 - Mecanum slips more when strafing, struggles on carpet, and needs every wheel on the floor.
 - A misconfigured EKF can be worse than raw odometry. Always compare against raw odometry.
 - The two RBE 3002 teams found integration the hardest part, along with noise and position jumps from SLAM corrections. Team 15 broke their robot by running the simulator while the real robot was on. Use a separate `ROS_DOMAIN_ID` for each.
+- Drake is a toolbox (C++ with Python bindings), not a language. It doesn't run natively on Windows, has no SLAM or navigation, and its ROS 2 bridge doesn't list Jazzy. It suits model-based control and optimization, not this robot's mapping pipeline (RESEARCH.md, "Drake").
 - Windows path length: deeply nested folders can exceed Windows' 260-character limit. The agent test suite hit this on 2026-10-29 and fixed it with short folder names and `core.longpaths`.
 
 ## 9. History before the first recorded session

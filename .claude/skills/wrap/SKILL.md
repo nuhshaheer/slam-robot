@@ -101,7 +101,7 @@ Write a copy-paste block that matches the **real** state: real file list, branch
   6. the push command chosen in Step 5
 - **What each command does**, one line each.
 - **What to check first:** files to review, and files left out on purpose.
-- **What success looks like:** for example, `git status` says "Your branch is up to date with 'origin/main'" and the commit shows at https://github.com/nuhshaheer-2007/slam-robot/commits/main.
+- **What success looks like:** for example, `git status` says "Your branch is up to date with 'origin/main'" and the commit shows at https://github.com/nuhshaheer/slam-robot/commits/main.
 
 ## Step 7: Re-running `/wrap`
 `/wrap` is safe to run again in the same session.

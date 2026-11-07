@@ -201,7 +201,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 ### D-020: GitHub repository visibility
 - **Date:** 2026-10-29
 - **Status:** tentative (agent default; user to decide)
-- **Decision / question:** Created as **private**. For the portfolio it will probably become public later: `gh repo edit nuhshaheer-2007/slam-robot --visibility public --accept-visibility-change-consequences`, or GitHub → Settings → Danger Zone.
+- **Decision / question:** Created as **private**. For the portfolio it will probably become public later: `gh repo edit nuhshaheer/slam-robot --visibility public --accept-visibility-change-consequences`, or GitHub → Settings → Danger Zone. (The command was updated on 2026-11-05 after the GitHub account was renamed from `nuhshaheer-2007` to `nuhshaheer`.)
 - **Context and reasoning:** Private exposes nothing while the setup is reviewed, and it's reversible.
 - **Alternatives considered:** Public from the start.
 - **Evidence:** `gh repo view` shows `"visibility":"PRIVATE"`.
@@ -221,3 +221,23 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Context and reasoning:** Pi 5 prices rose in 2026 (4 GB about $110, 8 GB about $175 as of April 2026, against the README's ~$80 estimate). It needs a real 5 V 5 A supply, or its USB ports (and the lidar) are limited to 600 mA.
 - **Alternatives considered:** Buy the Pi 5 at the start. Use another onboard computer.
 - **Evidence:** Price reports and the Raspberry Pi power whitepaper (RESEARCH.md).
+
+### D-023: Use Drake (pydrake) as a learning track
+- **Date:** 2026-11-05
+- **Status:** proposed (the user wants to learn Drake; how to use it is not decided)
+- **Decision / question:** User: "any way to integrate drake into this project? i am interested in learning the language." Options:
+  1. **Drivetrain model and wheel-speed PID tuning** in Drake: model one DC motor + gearbox + wheel, tune the per-wheel speed PID (D-006) in simulation, then fit the model to real motor step responses once encoders exist (system identification). Assistant's recommended starting point.
+  2. **Write your own EKF** in Python, using Drake's automatic differentiation for the Jacobians. Run it on recorded robot data and compare it with robot_localization.
+  3. **Trajectory optimization** with Drake's `MathematicalProgram`, compared with Nav2's path planner. Later and more advanced.
+  4. **Drake as the main simulator** instead of Gazebo, or a live ROS 2 bridge (`drake-ros`). Assistant recommends against (see evidence).
+- **Context and reasoning:** Drake is a C++ library with Python bindings (pydrake), not a separate language. Its strengths are dynamics modeling, control design and optimization. It has no SLAM or navigation stack, so it doesn't replace slam_toolbox, Nav2 or Gazebo. Options 1–3 run offline in Python and leave the ROS 2 pipeline unchanged. Drake is free (no budget impact, D-008).
+- **Alternatives considered:**
+  - Not using Drake.
+  - Plain NumPy/SciPy for options 1–2 (works, but teaches less Drake).
+  - Using Drake in the user's separate reinforcement-learning project instead (outside this repo; raised by the user 2026-11-05). Assistant's view: the SLAM robot doesn't need Drake. Drake fits an RL project best as the model-based baseline (LQR or trajectory optimization) that an RL policy is measured against. Drake isn't the usual RL simulator: MuJoCo is, and it is faster. Drake does have an experimental Gym wrapper (`pydrake.gym`). Pending: the user's description of the RL project.
+  - A standalone Drake learning project (user asked what Drake is best for, 2026-11-05). Drake fits best for balancing and swing-up control (pendulum, cart-pole, drones), robot-arm manipulation, trajectory optimization and contact-heavy simulation. The assistant suggested a cart-pole or pendulum comparing LQR, trajectory optimization and an RL policy. It's free and simulation-only, and it could double as the user's RL project if that project is a control task.
+- **Evidence** (web check, 2026-11-05):
+  - [Drake installation page](https://drake.mit.edu/installation.html): pip install on Ubuntu 24.04 x86_64 (Python 3.12; also 3.13–3.14 via pip) and on macOS arm64. Windows isn't listed, so on this laptop Drake needs WSL2 (unofficial community route) or the planned Ubuntu install (D-013).
+  - [drake-ros README](https://github.com/RobotLocomotion/drake-ros): experimental. The listed configurations are ROS 2 Humble (Ubuntu 22.04) and Rolling; Jazzy, the planned version (D-013), isn't listed.
+  - No official Drake differential-drive example was found. A Stack Overflow answer points to Drake's PR2 example, which models the mobile base as x, y and rotation joints.
+  - [pydrake.systems.estimators](https://drake.mit.edu/pydrake/pydrake.systems.estimators.html): a Luenberger observer and a steady-state Kalman filter for linear systems. No ready-made EKF was found in the pages checked.

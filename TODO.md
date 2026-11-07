@@ -4,12 +4,8 @@ Actionable tasks by priority. Keep this consistent with `PROJECT_STATUS.md`. Mar
 **Owner:** User (needs the user's hands, eyes or decision), Agent, or both.
 
 ## P0: Now
-- [ ] **(User) Review and push the first commit.** Exact commands are in the latest session log (`docs/sessions/`), under "Commit".
-  - *Verify:* `git log --oneline origin/main` shows the commit, and https://github.com/nuhshaheer-2007/slam-robot shows the files.
 - [ ] **(User) Rename the project folder to `slam robot`.** Do it after closing VS Code (steps in the 2026-10-29 session log, "Remaining work").
   - *Verify:* VS Code opens the renamed folder, and `/catchup` reports branch `main` with remote `origin` reachable.
-- [ ] **(User) In a new Claude Code session, run `/catchup`.** At the end of that session, run `/wrap`; it hasn't yet been launched as a slash command by you.
-  - *Verify:* both appear in the `/` menu, `/catchup` prints a handoff summary, and `/wrap` ends with Git commands and the "Nothing has been pushed" line.
 - [ ] **(User, optional) Pre-approve the read-only helper scripts** so `/catchup` and `/wrap` don't ask each time. Either choose "Yes, and don't ask again" when prompted, or add the allow rules listed in the 2026-10-29 session log to `.claude/settings.json`. Agents are not allowed to add these themselves.
   - *Verify:* `/catchup` runs `git_sync.sh` without a prompt.
 
@@ -28,6 +24,8 @@ Actionable tasks by priority. Keep this consistent with `PROJECT_STATUS.md`. Mar
 - [ ] **(User + Agent) Decide the encoder approach (D-005).**
   - *Blocked by:* rear-shaft check.
   - *Verify:* D-005 updated. Encoders ordered only after the decision.
+- [ ] **(User) Choose whether and how to use Drake (D-023).** Options and the recommendation are in `DECISIONS.md`. Nothing to buy. First tell the agent about the separate RL project (task, simulator, progress, Windows or Linux), because Drake may fit better there.
+  - *Verify:* D-023 updated with the user's choice.
 - [ ] **(Agent) Turn measurements into a concrete layout:** footprint, height, mass estimate, motor torque check.
   - *Blocked by:* measurements and drive decision.
   - *Verify:* numbers recorded in `steps/00-robot-design.md` and `PROJECT_STATUS.md`.
@@ -55,3 +53,9 @@ Actionable tasks by priority. Keep this consistent with `PROJECT_STATUS.md`. Mar
   - *Evidence:* `test_agent_scripts.sh` reports 79 passed, 0 failed. The hook blocked a disguised push in a live session.
 - [x] **2026-10-29: Documentation set and `/catchup` / `/wrap` skills created.**
   - *Evidence:* `check_docs.sh` reports 0 failures. `/catchup` ran correctly in a fresh headless session. The `/wrap` procedure produced the 2026-10-29 log (session log "Tests and results").
+- [x] **(User) First commit pushed** (commit dated 2026-10-29; push date not recorded).
+  - *Evidence:* on 2026-11-05 `git_sync.sh` reported `up-to-date` against GitHub, and `origin/main` is `9d58fb5`.
+- [x] **2026-11-05: `/catchup` run by the user as a slash command.**
+  - *Evidence:* the handoff summary in session `2026-11-07-drake-research-and-rename`; `check_docs.sh` 0 failures.
+- [x] **2026-11-07: `/wrap` run by the user as a slash command.**
+  - *Evidence:* it produced `docs/sessions/2026-11-07-drake-research-and-rename.md` and passed `check_docs.sh`.

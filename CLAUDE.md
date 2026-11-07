@@ -24,7 +24,7 @@ Run `/catchup`. It syncs safely from GitHub and reads the docs. If you can't run
 - Fetching and fast-forward pulls are allowed, through `git_sync.sh`.
 - Never use `git reset --hard`, `git clean`, `git checkout -- <path>`, `git restore` on user changes, force-push, history rewrites or branch deletion. Never discard the user's uncommitted work.
 - Never stage blindly (`git add .` or `git add -A`). Stage explicit paths that you have reviewed.
-- Branch: `main`. Remote: `origin` = `https://github.com/nuhshaheer-2007/slam-robot` (private).
+- Branch: `main`. Remote: `origin` = `https://github.com/nuhshaheer/slam-robot` (private). The GitHub account was renamed from `nuhshaheer-2007` to `nuhshaheer` before 2026-11-05; old URLs redirect, but use the new name.
 - Commit messages: short imperative summary line, then details if needed.
 
 ## Documentation rules
