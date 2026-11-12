@@ -6,7 +6,7 @@ A small mobile robot that maps a room with a 2D lidar (SLAM) and then navigates 
 **Planning and design stage.** No robot has been built and no robot software exists yet. The drive configuration (two-wheel differential, mecanum, or other) is still undecided. Full details: [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Requirements (known so far)
-- **Hardware owned:** 4× 12 V 200 RPM DC gearmotors, 4× mecanum wheels, 4× L298N motor drivers, an Arduino, a breadboard, a Creality Ender 3 printer. Nothing is measured or tested yet.
+- **Hardware owned:** 4× 12 V 200 RPM DC gearmotors, 4× mecanum wheels, 4× L298N motor drivers, 2× IRF520 MOSFET driver modules, an Arduino, a breadboard, a Creality Ender 3 printer. Nothing is measured or tested yet.
 - **Hardware planned, not bought:** a 2D lidar, encoders, an IMU, a Raspberry Pi Pico, battery and power parts. See [docs/ROADMAP.md](docs/ROADMAP.md).
 - **Software planned:** Ubuntu + ROS 2 (slam_toolbox, Nav2, robot_localization), Gazebo for simulation, Onshape for CAD.
 - **For the agent workflow in this repo:** Git, GitHub CLI (`gh`), bash (Git Bash on Windows), Python 3, Claude Code.

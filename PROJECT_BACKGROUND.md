@@ -34,6 +34,7 @@ Durable context that future agents should not have to rediscover. Current state 
   - 4× 12 V 200 RPM DC gearmotors (1:24, 0.5 A, 6 mm D-shaft)
   - 4× mecanum wheels
   - 4× L298N driver boards
+  - 2× IRF520 MOSFET driver modules (one-direction on/off or PWM switches; can't reverse a motor; added 2026-11-08)
   - an Arduino (model unknown)
   - a breadboard
   - a Creality Ender 3 printer
@@ -57,7 +58,7 @@ Durable context that future agents should not have to rediscover. Current state 
 - **Encoders:** depends on whether the motors have a rear shaft stub (D-005). Use hall/magnetic quadrature encoders, not slotted disks.
 - **Lidar:** RPLIDAR C1, ~$80–100 (D-009). LD19 was not cheaper in the US.
 - **Microcontroller:** one Raspberry Pi Pico 2 / 2 W (D-010). Its PIO hardware reads quadrature encoders. The owned Arduino is for bench tests.
-- **Motor drivers:** the owned L298N boards work. They drop about 2 V, which lowers top speed; that's acceptable indoors. A newer driver isn't needed.
+- **Motor drivers:** the owned L298N boards work. They drop about 2 V, which lowers top speed; that's acceptable indoors. A newer driver isn't needed. The 2 owned IRF520 MOSFET modules can't replace them: each switches one direction only, so it can't reverse a drive motor.
 - **IMU:** MPU-6050 (~$5). Fuse only its gyro turn rate; skip the magnetometer indoors.
 - **Power:** 3S LiPo, balance charger, 5 V 5 A buck converter, switch, fuse, LiPo voltage alarm, capacitors.
 - **Onboard computer:** optional and last (D-022). A Raspberry Pi 5 now costs about $110 for 4 GB and needs a real 5 V 5 A supply.
@@ -87,7 +88,7 @@ The full proposed plan is in `docs/ROADMAP.md`.
 ## 7. Development environment
 - **Laptop:** Lenovo 83LY, Intel i9-14900HX, 32 GB RAM, NVIDIA RTX 5070 Laptop GPU, 1 TB SSD (296 GB free on 2026-10-27), Windows 11 Home, UEFI + GPT. Fast Startup on. Encryption query returned "not encrypted".
 - **Tools (2026-10-29):** Git 2.54.0.windows.1 (`core.autocrlf=true`, credential manager), GitHub CLI 2.97.0 logged in as `nuhshaheer` (account renamed from `nuhshaheer-2007` before 2026-11-05), Python 3.13.9 (`python`) and 3.14.3 (`python3`), Claude Code 2.1.201 in VS Code, Git Bash 5.3. No jq. No Linux or ROS yet.
-- **Project folder:** `C:\Users\nuhbm\OneDrive\Desktop\nuhs projects\`, to be renamed from `1 - Mecanum SLAM Robot` to `slam robot` (D-017; still pending on 2026-11-07). It is synced by OneDrive (D-021).
+- **Project folder:** `C:\Users\nuhbm\OneDrive\Desktop\nuhs projects\`, to be renamed from `1 - Mecanum SLAM Robot` to `slam robot` (D-017; still pending on 2026-11-11). It is synced by OneDrive (D-021).
 - **GitHub:** `https://github.com/nuhshaheer/slam-robot`, private (D-020), branch `main`. Created 2026-10-29 under the old account name `nuhshaheer-2007`; old URLs redirect.
 
 ## 8. Important discoveries and lessons learned

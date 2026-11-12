@@ -4,7 +4,7 @@ Actionable tasks by priority. Keep this consistent with `PROJECT_STATUS.md`. Mar
 **Owner:** User (needs the user's hands, eyes or decision), Agent, or both.
 
 ## P0: Now
-- [ ] **(User) Rename the project folder to `slam robot`.** Do it after closing VS Code (steps in the 2026-10-29 session log, "Remaining work").
+- [ ] **(User) Rename the project folder to `slam robot`.** Do it after closing VS Code (steps in the 2026-10-29 session log, "Remaining work"). Still pending on 2026-11-11.
   - *Verify:* VS Code opens the renamed folder, and `/catchup` reports branch `main` with remote `origin` reachable.
 - [ ] **(User, optional) Pre-approve the read-only helper scripts** so `/catchup` and `/wrap` don't ask each time. Either choose "Yes, and don't ask again" when prompted, or add the allow rules listed in the 2026-10-29 session log to `.claude/settings.json`. Agents are not allowed to add these themselves.
   - *Verify:* `/catchup` runs `git_sync.sh` without a prompt.
@@ -59,3 +59,5 @@ Actionable tasks by priority. Keep this consistent with `PROJECT_STATUS.md`. Mar
   - *Evidence:* the handoff summary in session `2026-11-07-drake-research-and-rename`; `check_docs.sh` 0 failures.
 - [x] **2026-11-07: `/wrap` run by the user as a slash command.**
   - *Evidence:* it produced `docs/sessions/2026-11-07-drake-research-and-rename.md` and passed `check_docs.sh`.
+- [x] **(User) Second commit `c02ca13` pushed** (commit dated 2026-11-07).
+  - *Evidence:* on 2026-11-08 `git_sync.sh` reported `up-to-date` (0 ahead, 0 behind) with local HEAD `c02ca13`; `repo_audit.sh` reported the same on 2026-11-11.

@@ -1,7 +1,7 @@
 # Project status: Slam Robot
 
-**Last updated:** 2026-11-07 (session `2026-11-07-drake-research-and-rename`)
-**Last commit:** `9d58fb5` "Set up Slam Robot repo: project docs, handoff system, /catchup and /wrap" (2026-10-29), pushed by the user. `origin/main` points to it.
+**Last updated:** 2026-11-11 (session `2026-11-11-irf520-modules`)
+**Last commit:** `c02ca13` "Sync docs with GitHub rename and first push; add Drake research (D-023)" (2026-11-07), pushed by the user. `origin/main` points to it. The one before it is `9d58fb5` (2026-10-29).
 
 This file describes the project **as it actually exists**. For the intended design, see `docs/ROADMAP.md` and `steps/`. Status words follow `CLAUDE.md`.
 
@@ -27,6 +27,7 @@ None built. Proposed architecture (**Tentative**, see `docs/ROADMAP.md`): a lapt
 | 12 V DC gearmotor | 4 | 200 RPM, 1:24 gearbox, 0.5 A rated, 6 mm D-shaft (user-reported). Body size, mounting, encoder rear shaft: unknown | Not measured |
 | Mecanum wheel | 4 | Diameter, width, hub/bore, roller type: unknown | Not measured; use not decided |
 | L298N motor driver board | 4 | Dual H-bridge; each board drives 2 motors | Not tested |
+| IRF520 MOSFET driver module | 2 | Model user-reported (added 2026-11-08); board make and ratings unknown. From the IRF520 datasheet (general knowledge, not tested here): a single N-channel MOSFET switch, so it turns a load on/off or PWM-dims it in **one direction only** and can't reverse a motor; it isn't a logic-level MOSFET (rated at a 10 V gate), so 3.3–5 V logic may not switch it fully on | Not tested; use not decided |
 | Arduino | 1 | Model unknown | Not tested |
 | Breadboard | 1 | | |
 | Creality Ender 3 3D printer | 1 | Variant and bed size unknown (standard Ender 3 is 220 × 220 mm). Filament on hand unknown | User-reported |
@@ -56,6 +57,7 @@ None built. Proposed architecture (**Tentative**, see `docs/ROADMAP.md`): a lapt
 - GitHub repository exists, private, with the requested description: `gh repo view`, 2026-10-29 (as `nuhshaheer-2007/slam-robot`) and 2026-11-05 (as `nuhshaheer/slam-robot`).
 - Local repository connected to it: `git ls-remote origin` and `git fetch origin` succeed (authenticated read of a private repo), 2026-10-29.
 - First commit pushed: on 2026-11-05, `git_sync.sh` fetched from GitHub and reported `up-to-date` (0 ahead, 0 behind), and `origin/main` is `9d58fb5`.
+- Second commit `c02ca13` pushed: on 2026-11-08, `git_sync.sh` reported `up-to-date` (0 ahead, 0 behind) with local HEAD `c02ca13`. `repo_audit.sh` reported the same on 2026-11-11.
 - `/catchup` started by the user as a slash command, 2026-11-05: synced, read the docs, ran `check_docs.sh` (0 failures), and found the stale push status and the old username.
 - `/wrap` started by the user as a slash command, 2026-11-07: ran `repo_audit.sh` (no secrets, 8 candidate files), updated the docs, wrote `docs/sessions/2026-11-07-drake-research-and-rename.md` and its index row, and passed `check_docs.sh`.
 - Helper scripts and push-guard hook: test suite `bash .claude/scripts/tests/test_agent_scripts.sh` → 79 passed, 0 failed, 2026-10-29. It covers sync safety cases (behind, ahead, diverged, overlapping local edits, untracked collisions, paths with spaces, offline, empty remote), the doc checks, the secret and CRLF audit, and push-detection cases.
@@ -71,7 +73,7 @@ None built. Proposed architecture (**Tentative**, see `docs/ROADMAP.md`): a lapt
 ## 9. Bugs, limitations and blockers
 - **Blocked:** drive configuration decision. Needs the floor type, wheel and motor measurements, and the user's choice.
 - **Blocked:** encoder purchase. Needs the motor rear-shaft check.
-- **Pending (user):** the folder rename from `1 - Mecanum SLAM Robot` to `slam robot` (D-017). Not done as of 2026-11-07.
+- **Pending (user):** the folder rename from `1 - Mecanum SLAM Robot` to `slam robot` (D-017). Not done as of 2026-11-11: the repository root is still `1 - Mecanum SLAM Robot` (`repo_audit.sh`).
 - **Limitation:** the project folder is inside OneDrive. OneDrive sync can occasionally lock Git files.
 - **Limitation:** the push-guard hook can block harmless shell commands that contain `git push` as code (for example a heredoc). Use the Write tool for file content.
 - **Limitation:** a new top-level `.claude/skills/` folder isn't picked up by a Claude Code session that was already running. Start a new session, or run `/reload-skills`. (The settings and hook did load live in this session.)
@@ -101,4 +103,4 @@ See `DECISIONS.md`:
 5. **User:** describe the separate RL project (task, simulator, progress, OS) and choose whether and how to use Drake (D-023). Not blocking the robot.
 
 ## 13. Last update
-2026-11-07, session `2026-11-07-drake-research-and-rename` (Claude session `e681a180-4fc8-4c50-8cfd-a6b4b309bb49`, started 2026-11-05). Not committed yet. Previous: 2026-10-29, session `2026-10-29-github-setup`.
+2026-11-11, session `2026-11-11-irf520-modules` (Claude session `3780b87f-e8de-4d6d-b2ab-bd200cf368d1`, started 2026-11-08). Not committed yet. Previous: 2026-11-07, session `2026-11-07-drake-research-and-rename` (committed as `c02ca13`).
