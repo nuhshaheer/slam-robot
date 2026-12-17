@@ -29,7 +29,8 @@ Buy each item only when its step comes up. Prices are estimates from October 202
 
 | Step | Item | Est. cost | Notes |
 |---|---|---|---|
-| Now, optional | 12 V DC adapter (2 A or more) + 5.5 × 2.1 mm barrel-to-screw-terminal adapter | not price-checked | Only to bench-test the Livox Mid-360. Also useful for later bench tests |
+| Done | 12 V DC adapter (2 A or more) + 5.5 × 2.1 mm barrel-to-screw-terminal adapter | — | The user had both on 2026-12-17 and used them for the Mid-360 bench test (rating not reported). Also useful for later bench tests |
+| Optional, cheap | Canned air + lens tissue or lens cloth | not price-checked | To clean the Mid-360's optical window (warning `0x1040002`, 2026-12-17) |
 | 0 | Encoders | ~$50 or ~$120 | Depends on the motor rear-shaft check (D-005) |
 | 0 | *(2WD only)* 2 rubber wheels + caster | ~$15 | Or print them |
 | 3 | Plywood or acrylic sheet, M3 standoffs and screws | ~$15 | Chassis decks (D-016) |
@@ -41,7 +42,7 @@ Buy each item only when its step comes up. Prices are estimates from October 202
 | 4 | Capacitors (220–470 µF), wire, terminals | ~$10 | |
 | 5 | Raspberry Pi Pico 2 or 2 W (×1, a spare optional) | ~$5–7 each | One handles all motors (D-010) |
 | 8 | MPU-6050 IMU | ~$5 | |
-| 9 | RPLIDAR C1 | ~$80–100 | D-009. May not be needed: an RPLIDAR S3 and a Livox Mid-360 became available on 2026-12-16 (D-024) |
+| 9 | RPLIDAR C1 | ~$80–100 | D-009. Probably not needed: the user owns an RPLIDAR S3 and a Livox Mid-360, both bench-tested on 2026-12-17 (D-024) |
 | Last, optional | Raspberry Pi 5 4 GB + microSD + active cooler | ~$130+ | Only to run without the laptop (D-022) |
 
 Rough total before any onboard computer: $255–325.

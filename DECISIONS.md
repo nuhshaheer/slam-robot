@@ -92,6 +92,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Alternatives considered:** LD19/LD06, RPLIDAR A1. A hobbyist wiki says the A1 needs tighter power and is not ideal for a first robot.
 - **Evidence:** Vendor listings and project wikis (RESEARCH.md, "Price checks").
 - **Update 2026-12-16:** an RPLIDAR S3 and a Livox Mid-360 became available to the user (ownership unknown), so buying the C1 may be unnecessary. See D-024. The status is unchanged until the user decides.
+- **Update 2026-12-17:** the user can keep both lidars, and the S3 passed its bench test. So the C1 purchase is likely unnecessary. The status stays tentative until the user decides D-024.
 
 ### D-010: Microcontroller and quantity
 - **Date:** 2026-10-26
@@ -245,7 +246,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 
 ### D-024: Which lidar to use, now that an RPLIDAR S3 and a Livox Mid-360 are available
 - **Date:** 2026-12-16
-- **Status:** proposed (the user has not decided; depends on whether the lidars are owned or borrowed)
+- **Status:** proposed (the user has not decided). Was blocked on ownership and bench tests; unblocked on 2026-12-17 (see the update below)
 - **Decision / question:** User, 2026-12-16: "i got access to a livox mid 360 and a rplidar". The RPLIDAR is an S3 (confirmed by the user). Which should the robot use, and is buying the RPLIDAR C1 (D-009) still needed? Options:
   - **A.** The S3 as the main 2D lidar; the Mid-360 kept for a later stage. One later use: a fourth position estimate from 3D lidar-inertial odometry, added to the comparison. Assistant's recommendation.
   - **B.** The Mid-360 as the only lidar. Its 3D point cloud would be flattened to a 2D scan (`pointcloud_to_laserscan`) for slam_toolbox and Nav2, and its 3D view would help obstacle detection.
@@ -264,4 +265,30 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - The livox_ros_driver2 README lists ROS 2 Jazzy on Ubuntu 24.04.
   - Slamtec S3 development kit manual v1.0. The S3 support page lists ROS and ROS 2 packages.
   - Details and links: RESEARCH.md, "Lidars available (checked 2026-12-16)".
-- **Blocked on:** whether the lidars are owned or borrowed (and for how long), and a working bench test of each.
+- **Blocked on:** whether the lidars are owned or borrowed (and for how long), and a working bench test of each. *(Both resolved on 2026-12-17; see the update.)*
+- **Update 2026-12-17:**
+  - **Ownership:** user: "i can keep both". The robot can be designed around either lidar.
+  - **Bench tests:** both work on the Windows laptop (details in `PROJECT_STATUS.md` section 7):
+    - The S3 scanned at 10.12 Hz and 32K samples/s on laptop USB power alone, after a USB-adapter driver update.
+    - The Mid-360 streamed about 200,000 points/s over Ethernet from a 12 V adapter. It needed a fixed IP on the laptop and the right network adapter selected in Viewer 2, because the home Wi-Fi uses the same `192.168.1.x` range.
+  - **New facts relevant to the choice:**
+    - The S3 needs only one USB cable.
+    - The Mid-360 needs its own 9–27 V supply and an Ethernet link.
+    - The Mid-360 showed a "window dirty" warning; the unit was used in an office without much care (user-reported).
+    - The Mid-360 sees a whole person in 3D, where a 2D lidar sees one slice.
+  - **Status unchanged:** proposed. The assistant still recommends option A (the S3 as the main 2D lidar, the Mid-360 for a later stage). Waiting for the user's choice.
+
+### D-025: Keep bench-test evidence and helper scripts in the repository
+- **Date:** 2026-12-17
+- **Status:** accepted (user)
+- **Decision / question:**
+  - Hardware photos and bench-test screenshots go in `docs/images/<item>/`, with descriptive file names and an index (`docs/images/README.md`).
+  - Before an image is added, it's checked for location metadata (EXIF GPS, XMP, IPTC) and for personal details on screen. A logged-in account's email, for example, is painted over.
+  - Bench-test helper scripts go in `tools/`.
+  - User, 2026-12-17: "just remove any location tracking and then organize for photos", "yes save the script", and "yes add them" (the screenshots).
+- **Context and reasoning:**
+  - The images are evidence for the portfolio and for later agents (D-007).
+  - The 2026-12-16 diagnostic script lived only in a temporary folder and had to be rewritten on 2026-12-17. A script in `tools/` survives between sessions.
+  - The repository is private now but may become public (D-020), so privacy is checked before adding, not after.
+- **Alternatives considered:** Keep images out of Git (ignored, local only). Leave scripts in the agent's temporary folder.
+- **Evidence:** `docs/images/README.md` (checks done on 2026-12-17); `tools/rplidar_info.ps1`.

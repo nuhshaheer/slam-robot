@@ -28,7 +28,7 @@ Durable context that future agents should not have to rediscover. Current state 
 - An optional onboard computer for untethered operation (D-022).
 - A two-wheel self-balancing robot as a possible later, separate project (D-003).
 - Learning Drake (pydrake), either inside this project (motor model and PID tuning) or in a separate project (D-023). The user also has a separate reinforcement-learning project outside this repo; its details are unknown. A sibling folder named `3 - RL in Isaac Lab` (seen 2026-12-16) suggests it uses NVIDIA Isaac Lab; not confirmed by the user.
-- Using the available Livox Mid-360 3D lidar, either later (for example a fourth position estimate from lidar-inertial odometry) or as the only lidar (D-024).
+- Using the owned Livox Mid-360 3D lidar, either later (for example a fourth position estimate from lidar-inertial odometry) or as the only lidar (D-024).
 
 ## 3. Constraints
 - **Owned hardware** (user-reported, not yet measured):
@@ -39,11 +39,11 @@ Durable context that future agents should not have to rediscover. Current state 
   - an Arduino (model unknown)
   - a breadboard
   - a Creality Ender 3 printer
-- **Available, ownership unknown** (reported 2026-12-16; owned or borrowed not yet stated):
-  - a Livox Mid-360 3D lidar, with a splitter cable (bare red/black power wires + Ethernet)
-  - an RPLIDAR S3 development kit (2D lidar)
+  - an RPLIDAR S3 2D lidar with its Slamtec USB adapter (available since 2026-12-16; the user can keep it, 2026-12-17). The kit's extra USB-DC power cord isn't on hand.
+  - a Livox Mid-360 3D lidar with a splitter cable (bare red/black power wires + Ethernet) (same dates). It was used in an office before and "not taken care of the best" (user-reported).
+  - a 12 V DC adapter and a barrel-to-screw-terminal adapter for bench tests (2026-12-17; rating not reported)
 
-  If they're borrowed, the robot shouldn't depend on them (D-024).
+  Both lidars passed a bench test on 2026-12-17. Which one goes on the robot is open (D-024).
 - **Printer bed:** about 220 × 220 mm on a standard Ender 3 (variant unconfirmed). This limits one-piece printed frames.
 - **Budget:** buy only what each step needs (D-008). Planned purchases total roughly $255–325 before any onboard computer (estimates, `docs/ROADMAP.md`).
 - **Development computer:** one Windows 11 laptop (section 7). Nav2 and slam_toolbox target Ubuntu, so Linux is planned (D-013).
@@ -62,7 +62,7 @@ Durable context that future agents should not have to rediscover. Current state 
 ### Other parts (candidates, see `RESEARCH.md` for sources and prices)
 - **Motors:** keep the owned DC gearmotors with encoders and per-wheel PID (D-006). The Ender 3 steppers were considered and dropped (D-004).
 - **Encoders:** depends on whether the motors have a rear shaft stub (D-005). Use hall/magnetic quadrature encoders, not slotted disks.
-- **Lidar:** the RPLIDAR C1, ~$80–100, was the purchase candidate (D-009); LD19 was not cheaper in the US. Since 2026-12-16 the user has access to an RPLIDAR S3 (2D, 40 m range, USB-powered) and a Livox Mid-360 (3D, 9–27 V, Ethernet). Either may make the purchase unnecessary (D-024). Specs and sources: `RESEARCH.md`, "Lidars available".
+- **Lidar:** the RPLIDAR C1, ~$80–100, was the purchase candidate (D-009); LD19 was not cheaper in the US. The user now owns an RPLIDAR S3 (2D, 40 m range, USB-powered) and a Livox Mid-360 (3D, 9–27 V, Ethernet); both work (bench-tested 2026-12-17). Either makes the purchase unnecessary (D-024). Specs and sources: `RESEARCH.md`, "Lidars available".
 - **Microcontroller:** one Raspberry Pi Pico 2 / 2 W (D-010). Its PIO hardware reads quadrature encoders. The owned Arduino is for bench tests.
 - **Motor drivers:** the owned L298N boards work. They drop about 2 V, which lowers top speed; that's acceptable indoors. A newer driver isn't needed. The 2 owned IRF520 MOSFET modules can't replace them: each switches one direction only, so it can't reverse a drive motor.
 - **IMU:** MPU-6050 (~$5). Fuse only its gyro turn rate; skip the magnetometer indoors. The Mid-360 has a built-in IMU (ICM40609, 200 Hz), which could replace it only if the Mid-360 goes on the robot.
@@ -94,14 +94,15 @@ The full proposed plan is in `docs/ROADMAP.md`.
 ## 7. Development environment
 - **Laptop:** Lenovo 83LY, Intel i9-14900HX, 32 GB RAM, NVIDIA RTX 5070 Laptop GPU, 1 TB SSD (296 GB free on 2026-10-27), Windows 11 Home, UEFI + GPT. Fast Startup on. Encryption query returned "not encrypted".
 - **Tools (2026-10-29):** Git 2.54.0.windows.1 (`core.autocrlf=true`, credential manager), GitHub CLI 2.97.0 logged in as `nuhshaheer` (account renamed from `nuhshaheer-2007` before 2026-11-05), Python 3.13.9 (`python`) and 3.14.3 (`python3`), Claude Code 2.1.201 in VS Code, Git Bash 5.3. No jq. No Linux or ROS yet.
-- **Laptop wired Ethernet:** Realtek PCIe GbE port (verified 2026-12-16). The Mid-360 plugs in directly. The port must be set to the static IP `192.168.1.50` for the Mid-360; Wi-Fi is unaffected.
-- **Lidar tools on Windows (2026-12-16):**
+- **Laptop wired Ethernet:** Realtek PCIe GbE port (verified 2026-12-16). The Mid-360 plugs in directly. Since 2026-12-17 the port has the static IP `192.168.1.50` / `255.255.255.0`, with no gateway and no DNS. Wi-Fi is unaffected. The home Wi-Fi uses the same `192.168.1.x` range (see section 8).
+- **Lidar tools on Windows (set up 2026-12-16 and 2026-12-17):**
   - Slamtec RoboStudio, installed. The user has a Slamtec account. Its GUI lidar demo is Windows-only.
-  - CP210x USB-UART driver, installed automatically by Windows 11.
-  - Livox Viewer 2.3.0 for Windows, downloaded but not yet run.
+  - Silicon Labs CP210x Universal Windows Driver 11.6.0.420, installed by the user on 2026-12-17. The S3 adapter is on COM6.
+  - Livox Viewer 2.3.0 in `C:\Users\nuhbm\LivoxViewer2\LivoxViewer_2.3.0_Win64\` (outside OneDrive). Allowed through Windows Firewall on Public networks.
+  - `tools/rplidar_info.ps1` in this repo: a read-only S3 info and health check.
   - Vendor downloads sit in the project root and are ignored by Git.
 - **Reading vendor PDFs (agents):** `pdftotext` is available in Git Bash, and `pypdf` 6.19.0 in Python. The web-fetch agent can't extract PDF text, but it saves the PDF locally, so run `pdftotext` on that file.
-- **Project folder:** `C:\Users\nuhbm\OneDrive\Desktop\nuhs projects\`, to be renamed from `1 - Mecanum SLAM Robot` to `slam robot` (D-017; still pending on 2026-12-16). It is synced by OneDrive (D-021).
+- **Project folder:** `C:\Users\nuhbm\OneDrive\Desktop\nuhs projects\`, to be renamed from `1 - Mecanum SLAM Robot` to `slam robot` (D-017; still pending on 2026-12-17). It is synced by OneDrive (D-021).
 - **GitHub:** `https://github.com/nuhshaheer/slam-robot`, private (D-020), branch `main`. Created 2026-10-29 under the old account name `nuhshaheer-2007`; old URLs redirect.
 
 ## 8. Important discoveries and lessons learned
@@ -111,11 +112,17 @@ The full proposed plan is in `docs/ROADMAP.md`.
 - Mecanum slips more when strafing, struggles on carpet, and needs every wheel on the floor.
 - A misconfigured EKF can be worse than raw odometry. Always compare against raw odometry.
 - The two RBE 3002 teams found integration the hardest part, along with noise and position jumps from SLAM corrections. Team 15 broke their robot by running the simulator while the real robot was on. Use a separate `ROS_DOMAIN_ID` for each.
+- **Windows can install a driver that is far too old.** For the S3's adapter (a Silicon Labs CP2102N chip, even though the case says Slamtec), Windows installed Silicon Labs driver 4.40.1.0 from 2007. It rejected the S3's 1,000,000 baud and froze any program that opened the port, RoboStudio included. When a USB-serial device freezes software, check the driver version and date first (`Get-PnpDeviceProperty ... DEVPKEY_Device_DriverVersion`). `tools/rplidar_info.ps1` now prints it.
+- **The RPLIDAR S3 ran on laptop USB power alone** (10 Hz, 32K samples/s), despite a reseller's 1.2 A startup figure. The extra power cord turned out unnecessary on this laptop.
+- **Mid-360 networking:** the lidar sends its data to `192.168.1.50` as soon as it's powered, so the laptop must have that address. If the home Wi-Fi is also `192.168.1.x`, Windows prefers Wi-Fi for that range. Selecting Adapter `192.168.1.50` in Viewer 2 was enough on 2026-12-17. ROS drivers will need their host IP set the same way.
+- **The Mid-360 watches its own optical window.** Warning `0x1040002` means it's dirty. Clean it with air first, then lens tissue, and isopropyl alcohol only if needed. Never wipe it while dusty (Mid-360 User Manual, Maintenance).
+- **Photos sent through WhatsApp have their metadata removed** (no EXIF or GPS), which the 2026-12-17 check confirmed. Screenshots can still show personal details, such as a logged-in email.
+- **PowerShell helper names can collide with built-in commands.** A script function named `Format-Hex` silently ran PowerShell's own `Format-Hex` instead, on 2026-12-17. Use names that aren't taken.
 - Drake is a toolbox (C++ with Python bindings), not a language. It doesn't run natively on Windows, has no SLAM or navigation, and its ROS 2 bridge doesn't list Jazzy. It suits model-based control and optimization, not this robot's mapping pipeline (RESEARCH.md, "Drake").
 - Windows path length: deeply nested folders can exceed Windows' 260-character limit. The agent test suite hit this on 2026-10-29 and fixed it with short folder names and `core.longpaths`.
 - **GitHub rejects files over 100 MB.** The Livox Viewer zip is 123.8 MB. Keep vendor installers, archives and manuals out of Git (`.gitignore`, 2026-12-16).
 - **The Mid-360 needs its own 9–27 V supply.** Its Ethernet cable carries data only. Plugging it into a PoE (Power over Ethernet) port can damage it (User Manual). Its startup draw (18 W for ~8 s) means a 12 V supply needs 2 A or more.
-- **RPLIDAR S3 on Windows:** Windows 11 installed the CP210x driver by itself. RoboStudio 2.x's USB connect dialog has no baud-rate field (the S3 uses 1,000,000 baud). The lidar doesn't spin until software starts a scan.
+- **RPLIDAR S3 on Windows:** Windows 11 installed a CP210x driver by itself, but it was the 2007 version that froze the port; replace it with the current Silicon Labs driver (lesson above, 2026-12-17). RoboStudio 2.x's USB connect dialog has no baud-rate field (the S3 uses 1,000,000 baud). The lidar doesn't spin until software starts a scan.
 
 ## 9. History before the first recorded session
 The project started with a README written by the user before 2026-10-26: a 4-wheel mecanum SLAM robot with ROS 2, a parts list, a 10-step build order, and the odometry-vs-EKF deliverable. Its content is preserved in `docs/sessions/2026-10-26-planning-and-research.md`. Nothing earlier is known.

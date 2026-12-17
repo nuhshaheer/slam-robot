@@ -7,8 +7,8 @@ A small mobile robot that maps a room with a 2D lidar (SLAM) and then navigates 
 
 ## Requirements (known so far)
 - **Hardware owned:** 4× 12 V 200 RPM DC gearmotors, 4× mecanum wheels, 4× L298N motor drivers, 2× IRF520 MOSFET driver modules, an Arduino, a breadboard, a Creality Ender 3 printer. Nothing is measured or tested yet.
-- **Lidars available** (since 2026-12-16; owned or borrowed not yet known): an RPLIDAR S3 (2D) and a Livox Mid-360 (3D). Bench testing has started.
-- **Hardware planned, not bought:** encoders, an IMU, a Raspberry Pi Pico, battery and power parts. A 2D lidar was also planned, but it may not be needed now. See [docs/ROADMAP.md](docs/ROADMAP.md).
+- **Lidars owned:** an RPLIDAR S3 (2D) and a Livox Mid-360 (3D), both bench-tested on the Windows laptop on 2026-12-17. Which one the robot uses isn't decided yet (D-024). Photos and screenshots: [docs/images/](docs/images/README.md).
+- **Hardware planned, not bought:** encoders, an IMU, a Raspberry Pi Pico, battery and power parts. A 2D lidar was also planned, but probably isn't needed now. See [docs/ROADMAP.md](docs/ROADMAP.md).
 - **Software planned:** Ubuntu + ROS 2 (slam_toolbox, Nav2, robot_localization), Gazebo for simulation, Onshape for CAD.
 - **For the agent workflow in this repo:** Git, GitHub CLI (`gh`), bash (Git Bash on Windows), Python 3, Claude Code.
 
@@ -35,6 +35,8 @@ There is no robot code to run yet. The only runnable tests are the agent-workflo
 | [RESEARCH.md](RESEARCH.md) | Similar projects, lessons, design references, sources |
 | [steps/](steps/) | Step-by-step guides (robot design, laptop setup) |
 | [docs/sessions/SESSION_LOG.md](docs/sessions/SESSION_LOG.md) | Index of work sessions, linking a detailed log for each |
+| [docs/images/](docs/images/README.md) | Hardware photos and bench-test screenshots (checked for location data and personal details before adding) |
+| [tools/](tools/) | Bench-test helpers. `rplidar_info.ps1`: read-only RPLIDAR info and health check on Windows (how to run it is in its header) |
 | [CLAUDE.md](CLAUDE.md) | Rules for AI agents working on this repo |
 
 ## Working with Claude Code: `/catchup` and `/wrap`

@@ -73,7 +73,7 @@ Looked into because the user wants to learn Drake (D-023). Nothing installed or 
 - **Learning material:** Russ Tedrake's free MIT course notes, *Underactuated Robotics* (underactuated.mit.edu) and *Robotic Manipulation* (manipulation.mit.edu), both use Drake.
 
 ## Lidars available (checked 2026-12-16)
-These facts were gathered when the user got access to these two lidars (D-024). Nothing beyond the S3's USB link has been tested yet; see `PROJECT_STATUS.md`. The user's local copies of the vendor PDFs are in the project root and ignored by Git.
+These facts were gathered when the user got access to these two lidars (D-024). Both were bench-tested on the Windows laptop on 2026-12-17. Results are in `PROJECT_STATUS.md` section 7; corrections from those tests are marked "(2026-12-17 test)" below. The user's local copies of the vendor PDFs are in the project root and ignored by Git.
 
 ### Livox Mid-360 (3D lidar)
 Sources:
@@ -87,6 +87,7 @@ Facts:
   - Range 40 m at 10% reflectivity and 70 m at 80% (at 100 klx); minimum range 0.1 m.
   - 265 g, 65 × 65 × 60 mm, IP67, −20 to 55 °C.
   - Built-in ICM40609 IMU (3-axis accelerometer and gyro), 200 Hz by default.
+  - Point rate 200,000 points/s (manual's spec table). Viewer 2 showed 20,064 points per 100 ms frame (2026-12-17 test).
 - **Power:** 9–27 V DC, 12 V recommended.
   - 6.5 W when working.
   - At startup: 18 W for about 8 s below 35 °C (9 W above 35 °C).
@@ -102,12 +103,16 @@ Facts:
   - The lidar has a static IP by default: `192.168.1.1XX`, where XX is the last two digits of its serial number.
   - Set the computer to a static `192.168.1.50` with subnet mask `255.255.255.0` (Mid-360 manual). The generic Viewer 2 manual (2022) says `192.168.1.2`; use the Mid-360 manual's value.
   - Connect directly to the computer the first time.
+  - (2026-12-17 test) This unit is at `192.168.1.199` (serial `47MCNB70032799`). It starts sending point data to `192.168.1.50` as soon as it's powered. The link runs at 100 Mbps and carried about 2.9 MB/s.
+  - (2026-12-17 test) If the computer's Wi-Fi is also on `192.168.1.x`, Windows prefers Wi-Fi for that range. In Viewer 2, setting "Adapter" to `192.168.1.50` was enough.
 - **Windows software:** Livox Viewer 2, distributed as a zip; run `LivoxViewer2.exe`.
-  - Its manual lists Windows 10 64-bit and Ubuntu 18.04. Windows 11 isn't listed.
+  - Its manual lists Windows 10 64-bit and Ubuntu 18.04. Windows 11 isn't listed. (2026-12-17 test) Viewer 2.3.0 works on this Windows 11 laptop. The CPU must support AVX2.
   - It plays back `lvx2` and `csv` recordings without a lidar.
-  - Firmware upgrades are under Tools.
-  - The manual says to disable the firewall. Prefer allowing Viewer 2 when Windows asks, and only go further if no data arrives.
-- **Firmware:** the latest on the downloads page is `LIVOX_MID360_FW_v13.18.0244` (2025-04-11). Check the installed version in Viewer 2 first.
+  - Firmware upgrades are under Tools. The upgrade screen lists the device type, status and serial number; the manual doesn't say where the current firmware version is shown.
+  - The manual says to disable the firewall. (2026-12-17 test) Allowing Viewer 2 at the Windows prompt for Public networks was enough; the firewall stayed on. A direct cable with no gateway is an "Unidentified network", which Windows treats as Public.
+  - "Adapter" in the toolbar picks the computer's network address to use; after changing IP settings, use its Refresh option. Once the right adapter was set, Viewer 2 connected and started capturing by itself (2026-12-17 test).
+- **Firmware:** the latest on the downloads page is `LIVOX_MID360_FW_v13.18.0244` (2025-04-11). Check the installed version in Viewer 2 first. (2026-12-17) Not read yet.
+- **Maintenance (User Manual):** the only routine maintenance is cleaning the optical window. Blow it off with compressed or canned air first, and don't wipe a dusty window directly. Then use a clean, dry lens tissue, and a little isopropyl alcohol only if needed. (2026-12-17 test) Viewer 2 reported warning `0x1040002`, "The window is dirty, which will influence the reliability of point cloud, please clean the window".
 - **ROS 2 (later, on Ubuntu):** build [Livox-SDK2](https://github.com/Livox-SDK/Livox-SDK2) first, then [livox_ros_driver2](https://github.com/Livox-SDK/livox_ros_driver2).
   - The driver README lists Ubuntu 24.04 with ROS 2 Jazzy (`./build.sh jazzy`).
   - An August 2025 talk ([slides](https://www.docswell.com/s/dandelion1124/K9MLQV-2025-08-15-154452)) reported problems with the official driver and pointed to a community fork with a `jazzy` branch. Not checked.
@@ -127,8 +132,9 @@ Facts:
 - **Power:** one 5 V DC supply (4.9–5.2 V) feeds both the scan core and the motor.
   - Current figures from listings: 400 mA (Core Electronics); 450 mA running and 1200 mA at startup (rcdrone).
   - The official manual refers to the datasheet for these figures; the datasheet hasn't been read.
-  - 1.2 A is more than a laptop USB port usually supplies, so connect the extra power cord.
-- **USB adapter:** CP2102 USB-UART chip, 1M baud. The driver is "CP210x VCP Windows" from Silicon Labs. Windows 11 installed it automatically on this laptop (COM4).
+  - 1.2 A is more than a laptop USB port usually supplies, so connect the extra power cord. (2026-12-17 test) Not needed on this laptop: the S3 scanned at 10.12 Hz and 32K samples/s on one laptop USB port, without the cord.
+- **USB adapter:** CP2102 USB-UART chip, 1M baud (kit manual). (2026-12-17 test) This adapter's chip reports itself as a **CP2102N** (USB `VID_10C4&PID_EA60`). Pin labels on the lidar side: PWM, GND, TX, RX, 5V; the other end has the Micro-USB port and a DC socket for the extra power cord.
+  - **Driver:** (2026-12-17 test) Windows 11 installed Silicon Labs driver **4.40.1.0 from 2007** by itself (COM4). With it, opening the port at 1,000,000 baud failed ("The parameter is incorrect"), opening at 256,000 baud froze, and RoboStudio froze on connect. The current **CP210x Universal Windows Driver** from silabs.com (11.6.0.420, dated 2026-08-13; port then COM6) fixed all of it. The silabs.com driver page blocks automated fetches (HTTP 403), so open it in a browser.
 - **Windows software:** Slamtec RoboStudio and its Lidars plugin. The GUI demo is Windows-only and requires a login.
   - Download it from [slamtec.com/en/robostudio](https://www.slamtec.com/en/robostudio) (Windows 2.1.1 listed). The Slamtec wiki "Overseas Help Center" page lists only old builds (1.7.5 and 1.8.1).
   - After connecting, the lidar doesn't spin until you press Start Scan.
@@ -140,7 +146,8 @@ Facts:
   - GET_INFO: `A5 50`. The reply is a 7-byte descriptor starting `A5 5A`, then 20 bytes: model, firmware minor, firmware major, hardware revision, and a 16-byte serial number.
   - GET_HEALTH: `A5 52`. The reply is the descriptor, then a status byte (0 good, 1 warning, 2 error) and a 2-byte error code.
 
-  This comes from general knowledge of the RPLIDAR protocol; Slamtec's Protocol document hasn't been read. It hasn't been run against this lidar yet.
+  This comes from general knowledge of the RPLIDAR protocol; Slamtec's Protocol document hasn't been read. (2026-12-17 test) It works on this S3 at 1,000,000 baud. Reply: `A5 5A 14 00 00 00 04 81 02 01 12 …`, which decodes to model `0x81`, firmware 1.02, hardware revision 18; health `A5 5A 03 00 00 00 06 00 00 00` (good). Implemented in `tools/rplidar_info.ps1`.
+  - Model `0x81` read as series 8 → "S3", sub-model 1 → "M1" matches RoboStudio's "S3M1" and the label "S3M1-R2". The decoding rule is from memory of Slamtec's SDK and wasn't checked against its source.
 
 ## Other references
 - `mecanum_drive_controller` in ros2_controllers (Jazzy): [docs.ros.org](https://docs.ros.org/en/jazzy/p/mecanum_drive_controller/__PACKAGE.html)
