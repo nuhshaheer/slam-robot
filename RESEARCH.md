@@ -72,6 +72,76 @@ Looked into because the user wants to learn Drake (D-023). Nothing installed or 
 - **Drake vs. MuJoCo for RL:** no head-to-head benchmark found. Reviews name MuJoCo the leading RL simulator and find it faster; Drake is positioned for model-based control and accurate contact. [arXiv 2103.04616](https://arxiv.org/pdf/2103.04616), [arXiv 2407.08590](https://arxiv.org/abs/2407.08590v2)
 - **Learning material:** Russ Tedrake's free MIT course notes, *Underactuated Robotics* (underactuated.mit.edu) and *Robotic Manipulation* (manipulation.mit.edu), both use Drake.
 
+## Lidars available (checked 2026-12-16)
+These facts were gathered when the user got access to these two lidars (D-024). Nothing beyond the S3's USB link has been tested yet; see `PROJECT_STATUS.md`. The user's local copies of the vendor PDFs are in the project root and ignored by Git.
+
+### Livox Mid-360 (3D lidar)
+Sources:
+- [spec page](https://www.livoxtech.com/mid-360/specs) and [downloads page](https://www.livoxtech.com/mid-360/downloads)
+- Mid-360 User Manual v1.2 (2024) and Livox Viewer 2 User Manual v1.2, from the local copies
+- [User Manual v1.0 (2023)](https://terra-1-g.djicdn.com/65c028cd298f4669a7f0e40e50ba1131/Mid360/Livox_Mid-360_User_Manual_EN.pdf)
+
+Facts:
+- **Sensor:**
+  - Field of view 360° × 59° (−7° to +52°).
+  - Range 40 m at 10% reflectivity and 70 m at 80% (at 100 klx); minimum range 0.1 m.
+  - 265 g, 65 × 65 × 60 mm, IP67, −20 to 55 °C.
+  - Built-in ICM40609 IMU (3-axis accelerometer and gyro), 200 Hz by default.
+- **Power:** 9–27 V DC, 12 V recommended.
+  - 6.5 W when working.
+  - At startup: 18 W for about 8 s below 35 °C (9 W above 35 °C).
+  - Up to 14 W in self-heating mode at −20 to 0 °C, for at most 10 minutes.
+  - Raise the supply voltage if using a long extension cable, but never exceed 27 V.
+- **Connector:** an M12 aviation connector. The "1-to-3 splitter cable" is sold separately and "can only be used for testing and debugging". It breaks out into:
+  - a power cable with bare wires: **red = +, black = −**
+  - an RJ-45 Ethernet cable
+  - a function cable (GPS/PPS time sync; not required)
+
+  The manual warns: "DO NOT connect any PoE device to the RJ-45 network connector."
+- **Network:** UDP over 100BASE-TX, with PTPv2 or GPS time sync.
+  - The lidar has a static IP by default: `192.168.1.1XX`, where XX is the last two digits of its serial number.
+  - Set the computer to a static `192.168.1.50` with subnet mask `255.255.255.0` (Mid-360 manual). The generic Viewer 2 manual (2022) says `192.168.1.2`; use the Mid-360 manual's value.
+  - Connect directly to the computer the first time.
+- **Windows software:** Livox Viewer 2, distributed as a zip; run `LivoxViewer2.exe`.
+  - Its manual lists Windows 10 64-bit and Ubuntu 18.04. Windows 11 isn't listed.
+  - It plays back `lvx2` and `csv` recordings without a lidar.
+  - Firmware upgrades are under Tools.
+  - The manual says to disable the firewall. Prefer allowing Viewer 2 when Windows asks, and only go further if no data arrives.
+- **Firmware:** the latest on the downloads page is `LIVOX_MID360_FW_v13.18.0244` (2025-04-11). Check the installed version in Viewer 2 first.
+- **ROS 2 (later, on Ubuntu):** build [Livox-SDK2](https://github.com/Livox-SDK/Livox-SDK2) first, then [livox_ros_driver2](https://github.com/Livox-SDK/livox_ros_driver2).
+  - The driver README lists Ubuntu 24.04 with ROS 2 Jazzy (`./build.sh jazzy`).
+  - An August 2025 talk ([slides](https://www.docswell.com/s/dandelion1124/K9MLQV-2025-08-15-154452)) reported problems with the official driver and pointed to a community fork with a `jazzy` branch. Not checked.
+  - The older `Livox-SDK` and `livox_ros_driver` (v1) are for older Livox models, not the Mid-360.
+- **For this robot:**
+  - slam_toolbox and Nav2 need a 2D scan; `pointcloud_to_laserscan` can make one from the 3D point cloud.
+  - Mounted at about 20 cm, the lowest beam (−7°) reaches the floor about 1.6 m away (calculated). So it doesn't solve the problem of low obstacles near the robot.
+
+### RPLIDAR S3 (2D lidar, development kit)
+Sources:
+- [S3 development kit user manual v1.0](https://wiki.slamtec.com/download/attachments/83066883/SLAMTEC_rplidarkit_usermanual_S3_v1.0_en.pdf?api=v2) (official)
+- listings: [Core Electronics](https://core-electronics.com.au/rplidar-s3-40m-range-2d-point-cloud-map-32khz-sampling-01125-angular-resolution-80000-lux-light-resistance-ip65-high-safety-for-human-eye.html), [rcdrone](https://rcdrone.top/products/slamtec-rplidar-s3-lidar), [Seeed](https://www.seeedstudio.com/RPLiDAR-S3M1-p-5753.html)
+
+Facts:
+- **Sensor** (listings and datasheet summaries): 40 m range radius, 32,000 samples per second, 10 Hz (600 rpm) typical scan rate, IP65.
+- **Kit:** the S3 (with a built-in PWM motor driver), a USB adapter, a Micro-USB cable, and a power cable. The power cable is a USB-DC cord that feeds extra power to the adapter.
+- **Power:** one 5 V DC supply (4.9–5.2 V) feeds both the scan core and the motor.
+  - Current figures from listings: 400 mA (Core Electronics); 450 mA running and 1200 mA at startup (rcdrone).
+  - The official manual refers to the datasheet for these figures; the datasheet hasn't been read.
+  - 1.2 A is more than a laptop USB port usually supplies, so connect the extra power cord.
+- **USB adapter:** CP2102 USB-UART chip, 1M baud. The driver is "CP210x VCP Windows" from Silicon Labs. Windows 11 installed it automatically on this laptop (COM4).
+- **Windows software:** Slamtec RoboStudio and its Lidars plugin. The GUI demo is Windows-only and requires a login.
+  - Download it from [slamtec.com/en/robostudio](https://www.slamtec.com/en/robostudio) (Windows 2.1.1 listed). The Slamtec wiki "Overseas Help Center" page lists only old builds (1.7.5 and 1.8.1).
+  - After connecting, the lidar doesn't spin until you press Start Scan.
+  - Pre-heat for 2 minutes or more for the best accuracy.
+  - Use it between −10 and 50 °C.
+- **ROS 2 (later):** Slamtec's S3 support page links ROS and ROS 2 packages ("RPLIDAR SDK is required"). The roadmap's Step 9 names `sllidar_ros2`.
+- **Protocol, for a check without the GUI:** every request is `A5 <cmd>`.
+  - STOP: `A5 25`, no reply.
+  - GET_INFO: `A5 50`. The reply is a 7-byte descriptor starting `A5 5A`, then 20 bytes: model, firmware minor, firmware major, hardware revision, and a 16-byte serial number.
+  - GET_HEALTH: `A5 52`. The reply is the descriptor, then a status byte (0 good, 1 warning, 2 error) and a 2-byte error code.
+
+  This comes from general knowledge of the RPLIDAR protocol; Slamtec's Protocol document hasn't been read. It hasn't been run against this lidar yet.
+
 ## Other references
 - `mecanum_drive_controller` in ros2_controllers (Jazzy): [docs.ros.org](https://docs.ros.org/en/jazzy/p/mecanum_drive_controller/__PACKAGE.html)
 - PIO quadrature decoding on the Pico: [MicroPython forum thread](https://forum.micropython.org/viewtopic.php?p=66659), [PicoEncoder library](https://reference.arduino.cc/reference/en/libraries/picoencoder)

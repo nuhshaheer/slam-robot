@@ -91,6 +91,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Context and reasoning:** Supported by linorobot2 and `sllidar_ros2`. The LD19 alternative was not cheaper in the US ($104–141).
 - **Alternatives considered:** LD19/LD06, RPLIDAR A1. A hobbyist wiki says the A1 needs tighter power and is not ideal for a first robot.
 - **Evidence:** Vendor listings and project wikis (RESEARCH.md, "Price checks").
+- **Update 2026-12-16:** an RPLIDAR S3 and a Livox Mid-360 became available to the user (ownership unknown), so buying the C1 may be unnecessary. See D-024. The status is unchanged until the user decides.
 
 ### D-010: Microcontroller and quantity
 - **Date:** 2026-10-26
@@ -241,3 +242,26 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - [drake-ros README](https://github.com/RobotLocomotion/drake-ros): experimental. The listed configurations are ROS 2 Humble (Ubuntu 22.04) and Rolling; Jazzy, the planned version (D-013), isn't listed.
   - No official Drake differential-drive example was found. A Stack Overflow answer points to Drake's PR2 example, which models the mobile base as x, y and rotation joints.
   - [pydrake.systems.estimators](https://drake.mit.edu/pydrake/pydrake.systems.estimators.html): a Luenberger observer and a steady-state Kalman filter for linear systems. No ready-made EKF was found in the pages checked.
+
+### D-024: Which lidar to use, now that an RPLIDAR S3 and a Livox Mid-360 are available
+- **Date:** 2026-12-16
+- **Status:** proposed (the user has not decided; depends on whether the lidars are owned or borrowed)
+- **Decision / question:** User, 2026-12-16: "i got access to a livox mid 360 and a rplidar". The RPLIDAR is an S3 (confirmed by the user). Which should the robot use, and is buying the RPLIDAR C1 (D-009) still needed? Options:
+  - **A.** The S3 as the main 2D lidar; the Mid-360 kept for a later stage. One later use: a fourth position estimate from 3D lidar-inertial odometry, added to the comparison. Assistant's recommendation.
+  - **B.** The Mid-360 as the only lidar. Its 3D point cloud would be flattened to a 2D scan (`pointcloud_to_laserscan`) for slam_toolbox and Nav2, and its 3D view would help obstacle detection.
+  - **C.** Both on the robot at once. More weight, power and wiring; the assistant advises against it at first.
+- **Context and reasoning:**
+  - The plan is built around a 2D lidar (slam_toolbox, Nav2), which the S3 fits directly. The S3 runs on 5 V over USB.
+  - The Mid-360 is a 3D lidar. It needs its own 9–27 V supply and an Ethernet connection.
+  - The Mid-360 sees from −7° to +52°. Mounted at about 20 cm, its lowest beam reaches the floor about 1.6 m away (calculated), so it still misses low obstacles close to the robot.
+  - The Mid-360 has a built-in IMU, which could replace the planned MPU-6050.
+  - True 3D SLAM is a bigger, more advanced topic.
+  - If either lidar is borrowed, the robot shouldn't be designed around it.
+  - The user said "i can start with the livox". That was about bench testing, not a design choice.
+- **Alternatives considered:** Buy the RPLIDAR C1 as planned (D-009).
+- **Evidence:**
+  - Livox Mid-360 spec page and User Manual v1.2.
+  - The livox_ros_driver2 README lists ROS 2 Jazzy on Ubuntu 24.04.
+  - Slamtec S3 development kit manual v1.0. The S3 support page lists ROS and ROS 2 packages.
+  - Details and links: RESEARCH.md, "Lidars available (checked 2026-12-16)".
+- **Blocked on:** whether the lidars are owned or borrowed (and for how long), and a working bench test of each.

@@ -1,6 +1,7 @@
 # Slam Robot .gitignore
 # Covers the technologies this project uses or plans to use: ROS 2 (colcon), Python,
-# microcontroller firmware (Pico SDK / CMake, PlatformIO, Arduino), CAD exports, ROS bags.
+# microcontroller firmware (Pico SDK / CMake, PlatformIO, Arduino), CAD exports, ROS bags,
+# and vendor downloads (lidar software and manuals).
 
 # --- Secrets and private configuration (never commit) ---
 .env
@@ -43,6 +44,18 @@ bags/
 rosbag2_*/
 *.db3
 *.mcap
+
+# --- Vendor downloads: installers, archives and manuals (keep locally, never commit) ---
+# GitHub rejects files over 100 MB, and vendor manuals aren't ours to publish.
+vendor/
+*.zip
+*.rar
+*.7z
+*.exe
+*.msi
+Livox_*.pdf
+SA008_SLAMTEC_*.pdf
+install_robostudio_*/
 
 # --- OS and editor clutter ---
 .DS_Store

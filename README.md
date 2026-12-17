@@ -7,7 +7,8 @@ A small mobile robot that maps a room with a 2D lidar (SLAM) and then navigates 
 
 ## Requirements (known so far)
 - **Hardware owned:** 4× 12 V 200 RPM DC gearmotors, 4× mecanum wheels, 4× L298N motor drivers, 2× IRF520 MOSFET driver modules, an Arduino, a breadboard, a Creality Ender 3 printer. Nothing is measured or tested yet.
-- **Hardware planned, not bought:** a 2D lidar, encoders, an IMU, a Raspberry Pi Pico, battery and power parts. See [docs/ROADMAP.md](docs/ROADMAP.md).
+- **Lidars available** (since 2026-12-16; owned or borrowed not yet known): an RPLIDAR S3 (2D) and a Livox Mid-360 (3D). Bench testing has started.
+- **Hardware planned, not bought:** encoders, an IMU, a Raspberry Pi Pico, battery and power parts. A 2D lidar was also planned, but it may not be needed now. See [docs/ROADMAP.md](docs/ROADMAP.md).
 - **Software planned:** Ubuntu + ROS 2 (slam_toolbox, Nav2, robot_localization), Gazebo for simulation, Onshape for CAD.
 - **For the agent workflow in this repo:** Git, GitHub CLI (`gh`), bash (Git Bash on Windows), Python 3, Claude Code.
 
