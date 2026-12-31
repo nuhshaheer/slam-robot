@@ -1,7 +1,8 @@
 # Roadmap: Slam Robot (proposed build plan)
 
 **Status: Planned.** Nothing below is built yet. This is the proposed plan (D-011, D-014, D-015). What actually exists is in `PROJECT_STATUS.md`.
-**Drive configuration is undecided** (D-002). Steps marked *(mecanum only)* or *(2WD only)* apply only if that layout is chosen.
+**Working plan (D-027, tentative; the user said "nothing final"):** 2D SLAM and frontier exploration with the owned RPLIDAR S3, two wheels plus a caster, a 3D-printed shell, the owned Pico W, and the laptop connected by USB at first. The Livox Mid-360 and 3D SLAM are a possible later upgrade.
+**The drive configuration isn't final** (D-002). Steps marked *(mecanum only)* or *(2WD only)* apply only if that layout is chosen.
 
 Get a rough version of each step working end to end before polishing it. Both RBE 3002 write-ups (`RESEARCH.md`) say fitting the pieces together was the hardest part.
 
@@ -30,32 +31,33 @@ Buy each item only when its step comes up. Prices are estimates from October 202
 | Step | Item | Est. cost | Notes |
 |---|---|---|---|
 | Done | 12 V DC adapter (2 A or more) + 5.5 × 2.1 mm barrel-to-screw-terminal adapter | — | The user had both on 2026-12-17 and used them for the Mid-360 bench test (rating not reported). Also useful for later bench tests |
-| Optional, cheap | Canned air + lens tissue or lens cloth | not price-checked | To clean the Mid-360's optical window (warning `0x1040002`, 2026-12-17) |
-| 0 | Encoders | ~$50 or ~$120 | Depends on the motor rear-shaft check (D-005) |
+| Later, optional | Canned air + lens tissue or lens cloth | not price-checked | To clean the Mid-360's optical window (warning `0x1040002`, 2026-12-17), when that lidar is used again |
+| 0 | 2 encoders, or 2 motors with encoders built in | ~$25 or ~$60 | Depends on the back of the owned motors (D-005). Double this for a 4-wheel layout |
 | 0 | *(2WD only)* 2 rubber wheels + caster | ~$15 | Or print them |
-| 3 | Plywood or acrylic sheet, M3 standoffs and screws | ~$15 | Chassis decks (D-016) |
+| 3 | PETG filament (if none on hand), M3 standoffs and screws | ~$15, filament not price-checked | 3D-printed shell (D-016). The fallback is plywood or acrylic plates, about the same cost |
 | 3 | *(4-wheel layouts only)* 2 skate bearings + bolt | ~$5 | Pivoting axle so all wheels touch the floor |
 | 4 | 3S LiPo battery | ~$30 | |
 | 4 | LiPo balance charger | ~$30 | A LiPo can't be charged without one |
 | 4 | Power switch, fuse, XT60 connectors, LiPo voltage alarm | ~$15 | Safety; over-draining a LiPo ruins it |
-| 4 | 5 V buck converter rated for 5 A | ~$10–15 | Electronics now, an onboard computer later |
+| With an onboard computer | 5 V buck converter rated for 5 A | ~$10–15 | Not needed while the laptop powers the Pico W and the S3 over USB |
 | 4 | Capacitors (220–470 µF), wire, terminals | ~$10 | |
-| 5 | Raspberry Pi Pico 2 or 2 W (×1, a spare optional) | ~$5–7 each | One handles all motors (D-010) |
-| 8 | MPU-6050 IMU | ~$5 | |
-| 9 | RPLIDAR C1 | ~$80–100 | D-009. Probably not needed: the user owns an RPLIDAR S3 and a Livox Mid-360, both bench-tested on 2026-12-17 (D-024) |
-| Last, optional | Raspberry Pi 5 4 GB + microSD + active cooler | ~$130+ | Only to run without the laptop (D-022) |
+| 8 | MPU-6050 IMU | ~$5 | Only if the Pico kit's accelerometer module isn't one |
+| Last, optional | Raspberry Pi 5 + microSD + active cooler | ~$130+ (4 GB); the 8 GB board alone is $175–190 | Only to run without the laptop (D-022). An Intel N150 mini PC is the alternative |
 
-Rough total before any onboard computer: $255–325.
-**Not buying:** new motor drivers (the owned L298Ns work), stepper drivers, a magnetometer, extra Picos, depth cameras.
+Rough total for the first cable-connected version: **$140–175** (two wheels, two encoders, battery parts; filament not included).
+**Already owned:** RPLIDAR S3, Pico W, gearmotors, L298N boards, 3D printer.
+**Not buying in this plan:** the RPLIDAR C1, a Pico 2, new motor drivers (the owned L298Ns work), stepper drivers, a magnetometer, extra Picos, depth cameras.
 
 ## Build order
 
 ### 0. Design the robot (free)
 - Measure the motors, wheels, room and printer.
 - Decide the drive configuration (D-002) and the encoder approach (D-005).
-- Pick the layout:
-  - two decks, battery low and centered
-  - lidar as the highest point, as low as practical
+- Pick the layout (tentative: a 3D-printed shell, D-016):
+  - battery low and centered, electronics inside
+  - lidar on the lid as the highest point, as low as practical
+  - a lid that unscrews, a battery door, USB and switch openings, vents near the L298N
+  - check the size against the printer bed before drawing the shell
   - *(4-wheel layouts only)* a pivoting axle
 - Model it in Onshape and export a URDF with onshape-to-robot.
 - Guide: [guides/00-robot-design.md](guides/00-robot-design.md)
@@ -73,14 +75,14 @@ Rough total before any onboard computer: $255–325.
 - Done when: the simulated robot maps a simulated room and drives itself to a goal.
 
 ### 3. Build the chassis
-- Cut the plates, print the brackets (PETG for motor mounts), assemble the decks.
+- Print one motor mount first as a fit test. Then print the base and lid (PETG for the motor mounts) and assemble. With the plate design instead: cut the plates and print the brackets.
 - Done when: the frame sits with every wheel on your floor, and the battery slides in and out.
 
 ### 4. Mount the drivetrain and wire it
 - *(mecanum only)* Wheels must go on so the rollers form an X seen from above, or it can't strafe.
 - Each L298N drives 2 motors. Remove the ENA/ENB jumpers so the Pico can control speed with PWM.
 - Shared ground between the Pico and the drivers.
-- Motors run straight off the battery; electronics run off the buck converter. Capacitors on every power line.
+- Motors run straight off the battery. The laptop powers the Pico W and the S3 over USB at first; an onboard computer later runs off the buck converter. Capacitors on every power line.
 - Power encoders at 3.3 V where possible (the Pico's pins need 3.3 V signals).
 - Done when: every motor spins both ways from a simple test.
 
@@ -109,7 +111,7 @@ Rough total before any onboard computer: $255–325.
 - Done when: the EKF beats raw odometry on the square test.
 
 ### 9. Lidar integration
-- Test the lidar on the laptop the day it arrives (`sllidar_ros2`), then mount it rigidly and check scan alignment in RViz.
+- Test the S3 on the laptop under ROS 2 (`sllidar_ros2`), then mount it rigidly and check scan alignment in RViz.
 
 ### 10. Mapping (slam_toolbox), driven by hand
 - Online async mode, drive slowly, save the map. Limit the lidar range to the room size (Team 15 lesson).
@@ -136,3 +138,9 @@ Rough total before any onboard computer: $255–325.
 - 10 m closed loop marked with tape: at least 5 laps clockwise and 5 counter-clockwise *(plus a strafing run, mecanum only)*.
 - Measure the end-point offset with a tape measure. Report the average and spread; plot with `evo`.
 - Mission runs in the room and in a rearranged cardboard-box arena: time to map, goal success, collisions.
+
+### Later, optional: 3D upgrade with the Livox Mid-360
+- Mount the Mid-360 and run 3D SLAM (FAST-LIO2 is the candidate), then compare it with the 2D result on the same robot.
+- It needs its own 9–27 V power (never PoE), an Ethernet port on the computer, and a clean optical window.
+- A cheap first test needs no robot: carry the lidar around the room by hand and see whether the 3D map comes out clean.
+- Background: `RESEARCH.md`, "3D lidar exploration option".

@@ -19,9 +19,12 @@ Durable context that future agents should not have to rediscover. Current state 
 | Project name "Slam Robot"; GitHub repo `slam-robot` | 2026-10-29 (D-017) |
 | Agents never push to GitHub; the user pushes manually | 2026-10-29 (D-018) |
 | Drive configuration stays undecided until the user confirms it; currently leaning away from mecanum | 2026-10-29 (D-002) |
+| The working plan is saved but not final; any part may change | 2026-12-30 (D-027) |
 
 ### Ideas under consideration (not confirmed)
-- Autonomous frontier exploration so mapping needs no human driver (D-014).
+- **The working plan (D-027, tentative):** 2D SLAM and frontier exploration with the RPLIDAR S3, two wheels plus a caster, a 3D-printed shell, and the owned Pico W.
+- Autonomous frontier exploration so mapping needs no human driver (D-014, part of the working plan).
+- Exploring with the Mid-360 and 3D SLAM instead of 2D. The user described this version on 2026-12-30, then leaned back to 2D. A possible later upgrade.
 - RBE 3002-style demo phases: explore until the map is complete, return home, reach a random goal (D-014).
 - A three-way localization comparison: odometry vs. EKF vs. SLAM (D-011).
 - Simulating in Gazebo before buying hardware (D-011).
@@ -38,20 +41,21 @@ Durable context that future agents should not have to rediscover. Current state 
   - 2× IRF520 MOSFET driver modules (one-direction on/off or PWM switches; can't reverse a motor; added 2026-11-08)
   - an Arduino (model unknown)
   - a breadboard
+  - a Raspberry Pi Pico W starter kit, probably Freenove (added 2026-12-30): Pico W, an accelerometer module that looks like an MPU-6050 (label not checked), and small electronics. The useful parts are listed in `PROJECT_STATUS.md` section 4
   - a Creality Ender 3 printer
   - an RPLIDAR S3 2D lidar with its Slamtec USB adapter (available since 2026-12-16; the user can keep it, 2026-12-17). The kit's extra USB-DC power cord isn't on hand.
   - a Livox Mid-360 3D lidar with a splitter cable (bare red/black power wires + Ethernet) (same dates). It was used in an office before and "not taken care of the best" (user-reported).
   - a 12 V DC adapter and a barrel-to-screw-terminal adapter for bench tests (2026-12-17; rating not reported)
 
-  Both lidars passed a bench test on 2026-12-17. Which one goes on the robot is open (D-024).
+  Both lidars passed a bench test on 2026-12-17. The working plan uses the S3 (D-024, tentative).
 - **Printer bed:** about 220 × 220 mm on a standard Ender 3 (variant unconfirmed). This limits one-piece printed frames.
-- **Budget:** buy only what each step needs (D-008). Planned purchases total roughly $255–325 before any onboard computer (estimates, `docs/ROADMAP.md`).
+- **Budget:** buy only what each step needs (D-008). The first cable-connected version of the working plan needs roughly $140–175 of parts (estimates, `docs/ROADMAP.md`).
 - **Development computer:** one Windows 11 laptop (section 7). Nav2 and slam_toolbox target Ubuntu, so Linux is planned (D-013).
 - **Environment:** the user's room. The floor type (carpet vs. hard floor) is **unknown**, and it matters for the drive choice.
 
 ## 4. Hardware options and trade-offs
 
-### Drive configuration (D-002, undecided)
+### Drive configuration (D-002, not final; the working plan uses 2-wheel differential + caster)
 | Option | Pros | Cons |
 |---|---|---|
 | 4-wheel mecanum | Owned; moves sideways; distinctive demo; large odometry error makes the EKF gain easy to show | More complex; poor on carpet (start-up deadzone, direction-dependent turning); all 4 wheels must stay on the floor (may need a pivoting axle); fewer tutorials |
@@ -63,11 +67,12 @@ Durable context that future agents should not have to rediscover. Current state 
 - **Motors:** keep the owned DC gearmotors with encoders and per-wheel PID (D-006). The Ender 3 steppers were considered and dropped (D-004).
 - **Encoders:** depends on whether the motors have a rear shaft stub (D-005). Use hall/magnetic quadrature encoders, not slotted disks.
 - **Lidar:** the RPLIDAR C1, ~$80–100, was the purchase candidate (D-009); LD19 was not cheaper in the US. The user now owns an RPLIDAR S3 (2D, 40 m range, USB-powered) and a Livox Mid-360 (3D, 9–27 V, Ethernet); both work (bench-tested 2026-12-17). Either makes the purchase unnecessary (D-024). Specs and sources: `RESEARCH.md`, "Lidars available".
-- **Microcontroller:** one Raspberry Pi Pico 2 / 2 W (D-010). Its PIO hardware reads quadrature encoders. The owned Arduino is for bench tests.
+- **Microcontroller:** the owned Raspberry Pi Pico W in the working plan, or a Pico 2 / 2 W if it turns out too slow (D-010). The PIO hardware on all of them reads quadrature encoders. The owned Arduino is for bench tests.
 - **Motor drivers:** the owned L298N boards work. They drop about 2 V, which lowers top speed; that's acceptable indoors. A newer driver isn't needed. The 2 owned IRF520 MOSFET modules can't replace them: each switches one direction only, so it can't reverse a drive motor.
-- **IMU:** MPU-6050 (~$5). Fuse only its gyro turn rate; skip the magnetometer indoors. The Mid-360 has a built-in IMU (ICM40609, 200 Hz), which could replace it only if the Mid-360 goes on the robot.
+- **IMU:** MPU-6050 (~$5, or the one that is probably in the Pico kit). Fuse only its gyro turn rate; skip the magnetometer indoors. The Mid-360 has a built-in IMU (ICM40609, 200 Hz), which could replace it only if the Mid-360 goes on the robot.
 - **Power:** 3S LiPo, balance charger, 5 V 5 A buck converter, switch, fuse, LiPo voltage alarm, capacitors.
-- **Onboard computer:** optional and last (D-022). A Raspberry Pi 5 now costs about $110 for 4 GB and needs a real 5 V 5 A supply.
+- **Onboard computer:** optional and last (D-022). A Raspberry Pi 5 now costs about $110 for 4 GB or $175–190 for 8 GB, and needs a real 5 V 5 A supply. An Intel N150 mini PC or a Jetson are the alternatives (`RESEARCH.md`, "Onboard computer prices"). It processes data; the battery powers everything.
+- **Body:** a 3D-printed shell is the current idea (D-016). The printer bed may be too small for it in one piece.
 
 ## 5. Software direction (tentative)
 ROS 2 (Jazzy on Ubuntu 24.04 proposed) with:

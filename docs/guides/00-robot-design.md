@@ -4,7 +4,7 @@
 **Time:** a few evenings. **Cost:** $0.
 **Status:** Planned. Waiting on the measurements in section 1.
 
-The drive configuration is **undecided** (`../DECISIONS.md`, D-002). As of 2026-10-29 the user is leaning away from mecanum. This guide covers both main options, a 2-wheel differential drive with a caster and a 4-wheel layout, until the choice is made. Sources for everything below are in [RESEARCH.md](../RESEARCH.md) under "Robot design references."
+The drive configuration is **not final** (`../DECISIONS.md`, D-002). The working plan saved on 2026-12-30 (D-027, tentative) is two wheels plus a caster, a 3D-printed shell, and the RPLIDAR S3 on top. This guide covers both main options, a 2-wheel differential drive with a caster and a 4-wheel layout, until the choice is made. Sources for everything below are in [RESEARCH.md](../RESEARCH.md) under "Robot design references."
 
 ---
 
@@ -19,7 +19,7 @@ The design can't be finished without these numbers. Use a ruler or calipers, and
 | Total length, front face to back (including gearbox and encoder, if any) | |
 | Output shaft length | |
 | Screw holes on the gearbox face (count, spacing, size) | |
-| Shaft stub sticking out the back? (decides encoders: ~$50 vs ~$120, D-005) | |
+| Back of the motor: encoder board with ~6 wires, shaft stub, or closed? (decides encoders, D-005) | |
 | Weight | |
 
 **Wheels you own: mecanum** (measure one, in case they're used)
@@ -130,7 +130,7 @@ Two decks in both cases, like the TurtleBot3 and most linorobot2 builds.
                  BACK
 ```
 
-**Rough size.** Motors sit end to end across the width, so width ≈ 2 × (wheel width + motor length) + a gap. With typical 37 mm gearmotors (~70 mm long, an estimate until measured), expect roughly 250–280 mm wide. That's similar to a TurtleBot3 Waffle (281 × 306 mm). Replace these with real numbers after section 1.
+**Rough size.** Motors sit end to end across the width, so width ≈ 2 × (wheel width + motor length) + a gap. With typical 37 mm gearmotors (~70 mm long, an estimate until measured), expect roughly 250–280 mm wide. That's similar to a TurtleBot3 Waffle (281 × 306 mm). Replace these with real numbers after section 1. **This matters for the printed shell:** 250–280 mm is wider than a 220 mm printer bed, so a one-piece round base fits only if the motors are short. Otherwise split the shell or offset the motors.
 
 ---
 
@@ -139,9 +139,18 @@ Two decks in both cases, like the TurtleBot3 and most linorobot2 builds.
 ### Chassis construction
 | Option | Pros | Cons |
 |---|---|---|
-| **A. Flat plates + printed brackets** (recommended) | Stiff, flat, cheap (plywood or acrylic, ~$10). Plates can be bigger than the print bed | Need a saw and drill |
-| B. Fully 3D printed in pieces | No other materials | Seams flex, and the frame must be split to fit 220 mm |
+| A. Flat plates + printed brackets (fallback; recommended before 2026-12-30) | Stiff, flat, cheap (plywood or acrylic, ~$10). Plates can be bigger than the print bed | Need a saw and drill |
+| **B. 3D-printed shell** (current idea, user 2026-12-30, not final) | No saw or drill. Electronics sit inside, and it looks finished | If it's wider than the 220 mm bed, it must be split, and seams flex |
 | C. Aluminum extrusion frame | Very stiff, adjustable | Costs more, heavier |
+
+**If the shell is printed,** it needs:
+- a lid that unscrews, with the S3 on top and nothing above it
+- a battery door
+- openings for the USB cables and the power switch
+- vents near the L298N, which gets hot
+- a flat, firm spot for the IMU near the center
+
+Settle the motors first (D-005), then print one motor mount as a fit test before the full base.
 
 ### Keeping every wheel on the floor (4-wheel layouts only)
 | Option | How it works | Verdict |
@@ -187,7 +196,7 @@ Weigh what you have and fill in the last column. Estimates are typical values fo
 | Wheels | 2 or 4 | depends on size | |
 | Caster (2WD) | 1–2 | ~20–50 g | |
 | 3S LiPo (2200–5000 mAh) | 1 | 180–400 g | |
-| RPLIDAR C1 | 1 | ~110 g | |
+| RPLIDAR S3 | 1 | unknown, weigh it | |
 | Pico, L298N board(s), buck converter, IMU, wiring | — | ~100–150 g total | |
 | Plates, standoffs, printed parts | — | 500–800 g total | |
 | Onboard computer + cooler (later, optional) | 1 | ~70 g | |

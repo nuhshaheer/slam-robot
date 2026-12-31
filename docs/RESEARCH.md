@@ -73,7 +73,7 @@ Looked into because the user wants to learn Drake (D-023). Nothing installed or 
 - **Learning material:** Russ Tedrake's free MIT course notes, *Underactuated Robotics* (underactuated.mit.edu) and *Robotic Manipulation* (manipulation.mit.edu), both use Drake.
 
 ## Lidars available (checked 2026-12-16)
-These facts were gathered when the user got access to these two lidars (D-024). Both were bench-tested on the Windows laptop on 2026-12-17. Results are in `PROJECT_STATUS.md` section 7; corrections from those tests are marked "(2026-12-17 test)" below. The user's local copies of the vendor PDFs are in the project root and ignored by Git.
+These facts were gathered when the user got access to these two lidars (D-024). Both were bench-tested on the Windows laptop on 2026-12-17. Results are in `PROJECT_STATUS.md` section 7; corrections from those tests are marked "(2026-12-17 test)" below. The user's local copies of the vendor PDFs are in `vendor/` and ignored by Git.
 
 ### Livox Mid-360 (3D lidar)
 Sources:
@@ -148,6 +148,28 @@ Facts:
 
   This comes from general knowledge of the RPLIDAR protocol; Slamtec's Protocol document hasn't been read. (2026-12-17 test) It works on this S3 at 1,000,000 baud. Reply: `A5 5A 14 00 00 00 04 81 02 01 12 …`, which decodes to model `0x81`, firmware 1.02, hardware revision 18; health `A5 5A 03 00 00 00 06 00 00 00` (good). Implemented in `tools/rplidar_info.ps1`.
   - Model `0x81` read as series 8 → "S3", sub-model 1 → "M1" matches RoboStudio's "S3M1" and the label "S3M1-R2". The decoding rule is from memory of Slamtec's SDK and wasn't checked against its source.
+
+## 3D lidar exploration option (checked 2026-12-30)
+Looked up when the user considered making the project 3D lidar exploration with the Mid-360 (D-027). Set aside for now. These notes come from search summaries; the pages weren't read in full.
+- **FAST-LIO2** estimates position and builds a 3D map from a lidar plus its IMU. The original is for ROS 1.
+  - [Intel's guide](https://docs.openedgeplatform.intel.com/dev/edge-ai-suites/robotics-ai-suite/software_references/humanoid/sample_pipelines/fast_lio2_demo.html) has a ROS 2 version said to be validated on Humble and Jazzy, with a Mid-360 profile.
+  - [FAST_LIO_ROS2](https://github.com/Ericsii/FAST_LIO_ROS2) is a community version.
+- **Speed on a Raspberry Pi 5: unknown.** No figures found. One [ROS 2 version](https://github.com/rohrschacht/FAST_LIO_SLAM_ros2) lists the Pi 4B (8 GB) as supported, without timings. A [blog](https://www.cnblogs.com/agrifmixture/p/19323683) reports it running on an Orange Pi 5 Max.
+- **Approach considered:** a ground robot can choose frontiers on a 2D map flattened from the 3D data, then drive with Nav2, while still building a 3D map. Nothing found covers this exact combination with a Mid-360. The [OctoMap frontier planner paper](https://arxiv.org/pdf/2011.02182) covers full 3D frontiers.
+- **S3 vs. Mid-360 in one flat slice (rough estimate):** in 0.1 s the S3 puts about 3,200 points in its slice. The Mid-360 spreads about 20,000 over 59°, so about 340 per 1° of height, assuming an even spread.
+- **Found, not read:** [Room-Mapping Robot: Comparing Frontier, RL and LLM Exploration](https://arxiv.org/pdf/2612.08579). The title is close to this project.
+
+## Onboard computer prices (checked 2026-12-30)
+| Option | Price | Notes |
+|---|---|---|
+| Raspberry Pi 5, 8 GB | $175–190 | [PiShop](https://www.pishop.us/product/raspberry-pi-5-8gb/) $175, [SparkFun](https://www.sparkfun.com/raspberry-pi-5-8gb.html) $180, Amazon $189.99 ([price tracker](https://pricehistory.app/p/raspberry-pi-5-8gb-R9cc6ow8)). Board only |
+| Intel N150 mini PC | $280–380 | From $279 ([minipc.sh](https://minipc.sh/processors/intel-n150)); $379.95 with 16 GB RAM and a 512 GB SSD ([ameriDroid](https://ameridroid.com/products/ameridroid-intel-n100-mini-pc-16gb-ram-512gb-ssd)). Check the input voltage before buying for a robot |
+| Jetson Orin Nano Super | $399 list | [NVIDIA FAQ](https://developer.nvidia.com/embedded/faq). Third-party kits cost more. Its graphics chip mainly helps with cameras and AI, not with the planned software |
+
+## Pico W starter kit (2026-12-30)
+- The user's kit has a Pico W and an accelerometer module that looks like a GY-521 (MPU-6050). The maker is probably Freenove. Neither the exact kit nor the chip is confirmed.
+- [linorobot2_hardware](https://www.github.com/linorobot/linorobot2_hardware) supports the Pico and Pico 2 (with PIO encoders) and the MPU-6050. It doesn't support Wi-Fi to the microcontroller. The [hippo5329 fork wiki](https://github.com/hippo5329/linorobot2_hardware/wiki) calls its Pico W code experimental and untested. So plan on USB, and test it.
+- A [GY-521 lesson from a similar Pico W kit](https://ultimate-starter-kit-for-pico-w.readthedocs.io/en/latest/2.Python_Tutorial/5.3_gy521_module.html) shows reading the module in Python.
 
 ## Other references
 - `mecanum_drive_controller` in ros2_controllers (Jazzy): [docs.ros.org](https://docs.ros.org/en/jazzy/p/mecanum_drive_controller/__PACKAGE.html)

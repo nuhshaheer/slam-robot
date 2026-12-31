@@ -16,8 +16,8 @@ The headline result will be a measured comparison of how well the robot knows it
 
 | Area | State |
 |---|---|
-| Lidars | RPLIDAR S3 (2D) and Livox Mid-360 (3D) both bench-tested on Windows. Which one the robot uses isn't decided yet |
-| Drive type | Undecided (two-wheel differential, mecanum, or other) |
+| Lidars | RPLIDAR S3 (2D) and Livox Mid-360 (3D) both bench-tested on Windows |
+| Working plan (not final) | 2D mapping and self-driven exploration with the S3, on two wheels plus a caster, in a 3D-printed shell. The Mid-360 is a possible later upgrade |
 | Chassis, wiring, firmware, ROS 2 | Not started |
 
 Full details: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md). What's next: [docs/TODO.md](docs/TODO.md).
@@ -50,8 +50,8 @@ slam-robot/
 ```
 
 ## Hardware and software
-- **Owned:** 4× 12 V 200 RPM DC gearmotors, 4× mecanum wheels, 4× L298N motor drivers, 2× IRF520 MOSFET driver modules, an Arduino, a breadboard, a Creality Ender 3 printer, and the two lidars. Only the lidars have been tested so far.
-- **Planned, not bought:** encoders, an IMU, a Raspberry Pi Pico, battery and power parts.
+- **Owned:** 4× 12 V 200 RPM DC gearmotors, 4× mecanum wheels, 4× L298N motor drivers, 2× IRF520 MOSFET driver modules, an Arduino, a Raspberry Pi Pico W starter kit, a breadboard, a Creality Ender 3 printer, and the two lidars. Only the lidars have been tested so far.
+- **Planned, not bought:** encoders (or motors that include them), two regular wheels and a caster, battery and power parts.
 - **Software planned:** Ubuntu + ROS 2 (slam_toolbox, Nav2, robot_localization), Gazebo for simulation, Onshape for CAD.
 
 There's no robot code to run yet. What can be run today:

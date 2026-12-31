@@ -30,6 +30,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Evidence:** A mecanum-on-carpet preprint (start-up deadzone about 75% wider, turning differs by direction; see RESEARCH.md). gm0 mecanum guidance. linorobot2 supports both mecanum and 2WD with the candidate parts.
 - **Recommendation history:** 2026-10-26, before the portfolio goal was stated, the assistant recommended 2WD for simplicity. Later that day, after the user stated the portfolio goal, it recommended mecanum on a hard floor and 2WD on carpet. Neither recommendation was accepted.
 - **Blocked on:** floor type and wheel/motor measurements (`docs/guides/00-robot-design.md`), then the user's choice.
+- **Update 2026-12-30:** the working plan (D-027) uses a 2-wheel differential drive with a caster. The user agreed to save that plan but said "nothing final", so the status stays tentative. The assistant's reasons: simplest layout, works on carpet and hard floors, and needs only two encoders.
 
 ### D-003: Two-wheel self-balancing robot with lidar
 - **Date:** 2026-10-26
@@ -59,6 +60,10 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Context and reasoning:** If the motor has a rear shaft stub, add magnetic hall quadrature encoders (~$50 for 4, estimate). If not, buy matching gearmotors with built-in hall encoders (~$120, estimate), with the same body and a 6 mm D-shaft so the wheels still fit.
 - **Alternatives considered:** Slotted optical disks (rejected as too coarse; lidarbot replaced them). Stepper motors (D-004, superseded).
 - **Evidence:** lidarbot project notes (RESEARCH.md). Prices are rough marketplace estimates.
+- **Update 2026-12-30:** the user believes the owned motors have no encoders (not checked). With two drive wheels (D-027), only two encoders are needed, roughly half the prices above: ~$25 for two add-on encoders, or ~$60 for two motors with encoders built in. The back of a motor settles it:
+  - a small circuit board with about 6 wires: it probably already has an encoder
+  - a shaft stub: an encoder can probably be added
+  - closed: buy motors with built-in encoders
 
 ### D-006: Keep DC gearmotors with encoders and per-wheel speed PID; the Ender 3 stays a printer
 - **Date:** 2026-10-26
@@ -93,6 +98,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Evidence:** Vendor listings and project wikis (RESEARCH.md, "Price checks").
 - **Update 2026-12-16:** an RPLIDAR S3 and a Livox Mid-360 became available to the user (ownership unknown), so buying the C1 may be unnecessary. See D-024. The status is unchanged until the user decides.
 - **Update 2026-12-17:** the user can keep both lidars, and the S3 passed its bench test. So the C1 purchase is likely unnecessary. The status stays tentative until the user decides D-024.
+- **Update 2026-12-30:** the working plan (D-027) uses the owned S3, so the C1 isn't on the buying list any more. Not final.
 
 ### D-010: Microcontroller and quantity
 - **Date:** 2026-10-26
@@ -101,6 +107,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Context and reasoning:** One Pico can run all motors, encoders (via PIO) and the IMU. linorobot2 runs everything on one board. Wi-Fi micro-ROS is not recommended on the Pico.
 - **Alternatives considered:** The owned Arduino (limited interrupt pins for 4 quadrature encoders; kept for bench tests). ESP32.
 - **Evidence:** linorobot2_hardware README.
+- **Update 2026-12-30:** the user owns a Raspberry Pi **Pico W** in a starter kit (user-reported, not tested). The working plan (D-027) uses it instead of buying a Pico 2. It's the older, slower chip (RP2040), but its PIO hardware can also read encoders. Connect it over USB: upstream linorobot2 doesn't support Wi-Fi to the microcontroller, and Pico W support in a fork is marked untested (RESEARCH.md, "Pico W starter kit"). Status unchanged.
 
 ### D-011: Software stack and build order
 - **Date:** 2026-10-26 (revised 2026-10-27)
@@ -134,8 +141,8 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Evidence:** Laptop check (2026-10-27). Official install docs (`docs/guides/01-laptop-setup.md`).
 
 ### D-014: Demo phases, mission manager and autonomous exploration
-- **Date:** 2026-10-27
-- **Status:** proposed
+- **Date:** 2026-10-27; updated 2026-12-30
+- **Status:** tentative (part of the working plan, D-027; was proposed until 2026-12-30)
 - **Decision / question:** Model the final demo on WPI's RBE 3002 final project:
   1. Explore an unknown room until the map is complete, and save it.
   2. Return to start.
@@ -145,6 +152,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Context and reasoning:** The user shared two RBE 3002 projects as inspiration. It gives a clear, testable demo script.
 - **Alternatives considered:** Manual driving during mapping (doesn't meet "on its own"). Using `m-explore-ros2` as is (kept as a fallback).
 - **Evidence:** Kai Nakamura portfolio page; Team 15 report (RESEARCH.md).
+- **Update 2026-12-30:** the user described the project as autonomous exploration of an unknown environment with frontier-based exploration. Frontier exploration on a 2D map is part of the working plan (D-027).
 
 ### D-015: Design the robot before setting up the laptop
 - **Date:** 2026-10-27
@@ -155,8 +163,8 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Evidence:** User statement.
 
 ### D-016: Chassis design approach
-- **Date:** 2026-10-27
-- **Status:** proposed
+- **Date:** 2026-10-27; updated 2026-12-30
+- **Status:** tentative (a 3D-printed shell is the current idea; was proposed until 2026-12-30)
 - **Decision / question:** Proposed design:
   - two decks
   - battery low and centered
@@ -166,6 +174,13 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - only if a 4-wheel layout is chosen: a lockable pivoting rear axle so all wheels stay on the floor
 - **Alternatives considered:** Fully printed frame in pieces. Aluminum extrusion. Fusion 360 (doesn't run on Linux). FreeCAD. Rigid 4-wheel frame. Independent springs.
 - **Evidence:** TurtleBot3 and Yahboom X3 reference designs, gm0, suspension threads, PLA/PETG reports (RESEARCH.md "Robot design references").
+- **Update 2026-12-30:** user: "we can do a 3d printerd shells fill ecerythign esle with electronics". So the current idea is a 3D-printed shell with the electronics inside, not plywood or acrylic plates:
+  - base: motors, wheels, caster, with the battery low in the middle
+  - inside: one L298N, the Pico W, and the IMU mounted flat and firmly near the center
+  - lid: the S3 on top, with nothing above it
+  - needs: a lid that unscrews, a battery door, openings for USB and the power switch, vents near the L298N, PETG for the motor mounts
+  - **Open problem: size.** The design guide estimates 250–280 mm across for two typical 37 mm gearmotors end to end, which is wider than a 220 mm bed. If the real motors are that long, the shell must be split into pieces or the motors offset. Measure first.
+  - Don't design the shell until the motors are settled (D-005), because motors with encoders may be a different size. Print one motor mount as a fit test before the full base.
 
 ### D-017: Project name and repository
 - **Date:** 2026-10-29
@@ -223,6 +238,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Context and reasoning:** Pi 5 prices rose in 2026 (4 GB about $110, 8 GB about $175 as of April 2026, against the README's ~$80 estimate). It needs a real 5 V 5 A supply, or its USB ports (and the lidar) are limited to 600 mA.
 - **Alternatives considered:** Buy the Pi 5 at the start. Use another onboard computer.
 - **Evidence:** Price reports and the Raspberry Pi power whitepaper (RESEARCH.md).
+- **Update 2026-12-30:** prices rechecked (RESEARCH.md, "Onboard computer prices"): Pi 5 8 GB about $175–190, Intel N150 mini PC about $280–380, Jetson Orin Nano Super $399 list. Still last and optional. The working plan (D-027) runs from the laptop over USB first, so the 5 V buck converter can wait too.
 
 ### D-023: Use Drake (pydrake) as a learning track
 - **Date:** 2026-11-05
@@ -245,8 +261,8 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - [pydrake.systems.estimators](https://drake.mit.edu/pydrake/pydrake.systems.estimators.html): a Luenberger observer and a steady-state Kalman filter for linear systems. No ready-made EKF was found in the pages checked.
 
 ### D-024: Which lidar to use, now that an RPLIDAR S3 and a Livox Mid-360 are available
-- **Date:** 2026-12-16
-- **Status:** proposed (the user has not decided). Was blocked on ownership and bench tests; unblocked on 2026-12-17 (see the update below)
+- **Date:** 2026-12-16; updated 2026-12-17 and 2026-12-30
+- **Status:** tentative (option A, the S3 as the main lidar; the user may change it). Proposed until 2026-12-30
 - **Decision / question:** User, 2026-12-16: "i got access to a livox mid 360 and a rplidar". The RPLIDAR is an S3 (confirmed by the user). Which should the robot use, and is buying the RPLIDAR C1 (D-009) still needed? Options:
   - **A.** The S3 as the main 2D lidar; the Mid-360 kept for a later stage. One later use: a fourth position estimate from 3D lidar-inertial odometry, added to the comparison. Assistant's recommendation.
   - **B.** The Mid-360 as the only lidar. Its 3D point cloud would be flattened to a 2D scan (`pointcloud_to_laserscan`) for slam_toolbox and Nav2, and its 3D view would help obstacle detection.
@@ -277,6 +293,10 @@ History note: entries dated before 2026-10-26 come from the user's original READ
     - The Mid-360 showed a "window dirty" warning; the unit was used in an office without much care (user-reported).
     - The Mid-360 sees a whole person in 3D, where a 2D lidar sees one slice.
   - **Status unchanged:** proposed. The assistant still recommends option A (the S3 as the main 2D lidar, the Mid-360 for a later stage). Waiting for the user's choice.
+- **Update 2026-12-30:** the user asked why the "weaker" lidar should be chosen, and considered making the project 3D lidar exploration with the Mid-360. After seeing what that needs (3D SLAM software, its own power, probably an onboard computer), the user said: "then maybe we do 2d SLAM and autonomous naviagtion instead?" Option A is now the working plan (D-027), not final:
+  - **S3:** the main lidar.
+  - **Mid-360:** a possible later upgrade. The mount on the lid could be designed to take either lidar.
+  - **Reminder:** the Mid-360 must not be connected to PoE. It's powered through its red and black wires.
 
 ### D-025: Keep bench-test evidence and helper scripts in the repository
 - **Date:** 2026-12-17
@@ -309,3 +329,21 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - Older session logs keep the old paths, because they are history.
 - **Alternatives considered:** Keep the handoff files in the root and move only `RESEARCH.md` and `steps/` (less change, but the root stays crowded).
 - **Evidence:** the test suite and `check_docs.sh`, run after the move on 2026-12-30.
+
+### D-027: Working plan: 2D SLAM and frontier exploration on a two-wheel, 3D-printed robot
+- **Date:** 2026-12-30
+- **Status:** tentative (user: "yes save this plan in the project docs but i mighj t chyange later wre will see nnothing final")
+- **Decision / question:** What is being built first? The current plan:
+  - **Lidar:** the owned RPLIDAR S3 (D-024). No RPLIDAR C1 purchase (D-009).
+  - **Software:** 2D SLAM, Nav2 navigation, and self-written frontier exploration on the 2D map (D-011, D-014).
+  - **Drive:** two wheels plus a caster (D-002).
+  - **Body:** a 3D-printed shell with the electronics inside (D-016).
+  - **Controller:** the Pico W the user already owns (D-010), and the kit's accelerometer module as the IMU if it turns out to be an MPU-6050.
+  - **Computer:** the laptop over USB at first. An onboard computer comes later, if at all (D-022).
+  - **Later upgrade:** the Livox Mid-360 and 3D SLAM, which could be compared with the 2D result on the same robot.
+- **Context and reasoning:** It's the simplest route to a robot that maps and drives itself, it uses mostly owned parts, and frontier exploration works on a 2D map. Estimated remaining cost for the first cable-connected version: about $140–175 (`docs/ROADMAP.md`).
+- **Alternatives considered:**
+  - **3D lidar exploration with the Mid-360 as the main lidar.** Looks feasible: FAST-LIO2 has a ROS 2 Jazzy version with a Mid-360 profile (RESEARCH.md, "3D lidar exploration option"). It would flatten the 3D map to 2D for navigation. Set aside for now as slower and harder to start with, not rejected.
+  - **4-wheel mecanum** (D-002): no wheels to buy, but four encoders and more tuning.
+- **Evidence:** Both lidars' bench tests (2026-12-17). Web checks on 2026-12-30 (RESEARCH.md). Nothing in this plan has been built or simulated.
+- **Next:** check the back of one motor for an encoder or shaft stub, then measure (`docs/TODO.md`).

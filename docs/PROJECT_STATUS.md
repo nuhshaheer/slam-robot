@@ -1,33 +1,37 @@
 # Project status: Slam Robot
 
-**Last updated:** 2026-12-17 (session `2026-12-17-lidar-bench-tests`)
-**Last commit:** `e39fbfa` "Record lidar access and first bench-test setup (D-024); ignore vendor downloads" (2026-12-16), pushed by the user. `origin/main` points to it (`git_sync.sh` and `git rev-parse origin/main HEAD`, 2026-12-17). Earlier: `a891a04` (2026-11-11), `c02ca13` (2026-11-07), `9d58fb5` (2026-10-29).
+**Last updated:** 2026-12-30 (session `2026-12-30-working-plan`)
+**Last commit:** `63f7b06` "Reorganize repo: move documents into docs/, rewrite README (D-026)" (2026-12-30), pushed by the user. `origin/main` points to it (`git_sync.sh` and `git rev-parse origin/main HEAD`, 2026-12-30). Earlier: `8b25d5c` (2026-12-17), `e39fbfa` (2026-12-16), `a891a04` (2026-11-11), `c02ca13` (2026-11-07), `9d58fb5` (2026-10-29).
 
 This file describes the project **as it actually exists**. For the intended design, see `docs/ROADMAP.md` and `docs/guides/`. Status words follow `CLAUDE.md`.
 
 ## 1. Overview and current goals
 A small mobile robot that maps the user's room with a 2D lidar (SLAM) and navigates it on its own using ROS 2. Portfolio and learning project. Planned headline result: measured localization error of wheel odometry vs. EKF sensor fusion vs. lidar SLAM, against tape marks on the floor.
 
+**Working plan (Tentative, D-027; the user said "nothing final"):** 2D SLAM and frontier exploration with the RPLIDAR S3, on a two-wheel robot with a caster and a 3D-printed shell, controlled by the Pico W the user owns. The Livox Mid-360 and 3D SLAM are a possible later upgrade.
+
 Current goals, in order:
-1. Decide which lidar the robot uses (D-024). Both lidars are now the user's to keep and both passed a bench test on 2026-12-17, so the decision is no longer blocked.
-2. Measure the parts on hand and the room, then decide the drive configuration (D-002).
+1. Check the back of one motor to settle the encoder approach (D-005).
+2. Measure the motors that will be used, the room and the printer.
 3. Design the robot (`docs/guides/00-robot-design.md`).
-4. Set up the development computer (Linux + ROS 2) and simulate before buying parts.
+4. Set up the development computer (Linux + ROS 2) and simulate before buying more parts.
 
 ## 2. Current development stage
 **Planning and design.**
 - No robot has been built. No robot software exists.
 - No parts have been bought for this project. The user got a 12 V DC adapter and a barrel-to-screw-terminal adapter for the Mid-360 bench test (user-reported, 2026-12-17; source and rating not reported).
 - Two lidars, an RPLIDAR S3 (2D) and a Livox Mid-360 (3D), are the user's to keep (user, 2026-12-17: "i can keep both"). Both were bench-tested on the Windows laptop on 2026-12-17 and work (section 7). Neither has been used with ROS yet.
+- The user owns a Raspberry Pi Pico W starter kit (user-reported, 2026-12-30). Nothing in it has been tested for this project.
 - The repository holds project documents, research notes and guides (`docs/`), the agent handoff tooling (`/catchup`, `/wrap`, in `.claude/`), one bench-test helper script (`tools/`), and hardware photos and screenshots (`docs/images/`). It was reorganized on 2026-12-30 (D-026).
 
 ## 3. Architecture
 None built. Proposed architecture (**Tentative**, see `docs/ROADMAP.md`):
-- A laptop running ROS 2 connects over USB serial to a microcontroller. The microcontroller runs per-wheel speed PID loops and reads the encoders and an IMU.
-- A 2D lidar feeds slam_toolbox (mapping) and Nav2 (navigation). Which lidar is open: D-024. The assistant recommends the RPLIDAR S3.
+- A laptop running ROS 2 connects over USB to the lidar and to a microcontroller (the owned Pico W). The microcontroller runs a speed PID loop per wheel and reads the encoders and an IMU.
+- The RPLIDAR S3 feeds slam_toolbox (mapping) and Nav2 (navigation) (D-024, tentative).
+- A self-written frontier exploration node picks where to drive next on the 2D map (D-014, tentative).
 - robot_localization (EKF) fuses wheel odometry and the IMU.
 - Later, an onboard computer could replace the laptop.
-- Drive configuration: **undecided**.
+- Drive configuration: **not final.** The working plan uses two wheels plus a caster (D-002, tentative).
 
 ## 4. Hardware
 **Owned** (user-reported; nothing measured or tested yet unless the Status column says so):
@@ -39,7 +43,8 @@ None built. Proposed architecture (**Tentative**, see `docs/ROADMAP.md`):
 | L298N motor driver board | 4 | Dual H-bridge; each board drives 2 motors | Not tested |
 | IRF520 MOSFET driver module | 2 | Model user-reported (added 2026-11-08); board make and ratings unknown. From the IRF520 datasheet (general knowledge, not tested here): a single N-channel MOSFET switch, so it turns a load on/off or PWM-dims it in **one direction only** and can't reverse a motor. It isn't a logic-level MOSFET (rated at a 10 V gate), so 3.3–5 V logic may not switch it fully on | Not tested; use not decided |
 | Arduino | 1 | Model unknown | Not tested |
-| Breadboard | 1 | | |
+| Breadboard | 1 | May be the one from the kit below | |
+| Raspberry Pi Pico W starter kit | 1 | From the user's photo of the parts list (2026-12-30); probably made by Freenove (its name is on the pictured LCD). Useful here: **Pico W**, an **accelerometer module** (looks like a GY-521 / MPU-6050; the board's label hasn't been checked), 3 general boards and pin headers, breadboard and jumper wires, 3 potentiometers, resistors, 2× 0.1 µF capacitors, buttons, buzzers, LEDs, and an ultrasonic sensor (probably needs a voltage divider for the Pico's 3.3 V pins). Not for driving the robot: the small motor, stepper, servo, motor driver chip, 9 V cable and breadboard power module | User-reported; not tested. Not confirmed that every part is present |
 | Creality Ender 3 3D printer | 1 | Variant and bed size unknown (standard Ender 3 is 220 × 220 mm). Filament on hand unknown | User-reported |
 | Development laptop | 1 | Lenovo 83LY, Intel i9-14900HX, 32 GB RAM, NVIDIA RTX 5070 Laptop GPU, 1 TB SSD (296 GB free), Windows 11 Home, UEFI + GPT. Fast Startup on. Encryption query returned "not encrypted" (not confirmed in Settings). Wired Ethernet: Realtek PCIe GbE | **Verified:** specs 2026-10-27 (PowerShell system query); Ethernet port 2026-12-16 (`Get-NetAdapter -Physical`) and used at 100 Mbps with the Mid-360 on 2026-12-17 |
 | RPLIDAR S3 (2D lidar) with Slamtec USB adapter and Micro-USB cable | 1 | The user can keep it (2026-12-17). Label "S3M1-R2" (user-reported); RoboStudio names it S3M1. Model ID `0x81`, firmware 1.02, hardware revision 18, serial `8A65E1F7C2E399D7C2E592F17AB14110`. The adapter's chip reports itself as a Silicon Labs **CP2102N** (USB `VID_10C4&PID_EA60`). 5 V over USB; it ran on laptop USB power alone. The kit's extra USB-DC power cord isn't on hand (the adapter's DC socket is unused). Photos: `docs/images/rplidar-s3/` | **Verified (bench, Windows), 2026-12-17:** health "good" (error 0) from `tools/rplidar_info.ps1`; RoboStudio scanned at 10.12 Hz (607 rpm), 32K samples/s (screenshot); a clear living-room outline (user-reported). Not used with ROS yet |
@@ -47,13 +52,15 @@ None built. Proposed architecture (**Tentative**, see `docs/ROADMAP.md`):
 | 12 V DC adapter + barrel-to-screw-terminal adapter | 1 each | For bench-testing the Mid-360. Rating and source not reported to the agent (user-reported) | Used successfully for the Mid-360 bench test on 2026-12-17 |
 
 **Not owned** (candidates only, nothing bought):
-- 2D lidar: the RPLIDAR C1 was the leading candidate (D-009). Probably unnecessary now that the S3 works (D-024 not decided yet).
-- Wheel encoders.
-- IMU: the MPU-6050 is the candidate. The Mid-360 has a built-in IMU, if it ends up on the robot.
-- Microcontroller: Raspberry Pi Pico 2 / 2 W candidate.
+- Wheel encoders, or two motors with encoders built in (D-005). The user believes the owned motors have none (not checked).
+- Two regular wheels and a caster, if the two-wheel layout stays (or print the wheels).
+- PETG filament, if there's none on hand (unknown).
+- IMU: only if the kit's accelerometer module turns out not to be an MPU-6050.
 - 3S LiPo battery, balance charger, 5 V buck converter, switch and fuse.
 - Optional Raspberry Pi 5.
 - Optional, cheap: canned air and a lens cloth, to clean the Mid-360's optical window (section 9).
+
+No longer on the list in the working plan (D-027): the RPLIDAR C1 and a Pico 2.
 
 See `docs/ROADMAP.md` for the staged buying plan.
 
@@ -101,9 +108,10 @@ See `docs/ROADMAP.md` for the staged buying plan.
   - `c02ca13`, checked 2026-11-08
   - `a891a04`, checked 2026-12-16
   - `e39fbfa`, checked 2026-12-17 (`git rev-parse origin/main HEAD` gave `e39fbfa` for both)
-- **`/catchup` as a slash command:** run by the user on 2026-11-05, 2026-11-08, 2026-12-16 and 2026-12-17. Each run synced, read the docs and ran `check_docs.sh` with 0 failures.
-- **`/wrap` as a slash command:** run by the user on 2026-11-07, 2026-11-11, 2026-12-16 and 2026-12-17. It ran `repo_audit.sh`, updated the docs, wrote that session's log and index row, and passed `check_docs.sh`.
-- **Helper scripts and push-guard hook:** the test suite `bash .claude/scripts/tests/test_agent_scripts.sh` gave 79 passed, 0 failed on 2026-10-29. It covers:
+  - `63f7b06` (and with it `8b25d5c`), checked 2026-12-30 (`git rev-parse origin/main HEAD` gave `63f7b06` for both)
+- **`/catchup` as a slash command:** run by the user on 2026-11-05, 2026-11-08, 2026-12-16, 2026-12-17 and 2026-12-30. Each run synced, read the docs and ran `check_docs.sh` with 0 failures.
+- **`/wrap` as a slash command:** run by the user on 2026-11-07, 2026-11-11, 2026-12-16, 2026-12-17 and 2026-12-30. It ran `repo_audit.sh`, updated the docs, wrote that session's log and index row, and passed `check_docs.sh`.
+- **Helper scripts and push-guard hook:** the test suite `bash .claude/scripts/tests/test_agent_scripts.sh` gave 79 passed, 0 failed on 2026-10-29, and again on 2026-12-30 after the folder reorganization (D-026). It covers:
   - sync safety cases: behind, ahead, diverged, overlapping local edits, untracked collisions, paths with spaces, offline, empty remote
   - the doc checks
   - the secret and CRLF audit
@@ -138,9 +146,11 @@ See `docs/ROADMAP.md` for the staged buying plan.
 - **Fixed: RoboStudio froze on connect** (2026-12-16; root cause found and fixed 2026-12-17). The cause was the 2007 Silicon Labs driver 4.40.1.0 that Windows installed for the S3's CP2102N adapter. With it, opening the port at 1,000,000 baud failed ("The parameter is incorrect") and opening at 256,000 baud hung. Installing the current CP210x Universal Windows Driver (11.6.0.420) fixed it. Details in the 2026-12-17 session log.
 - **Limitation: address overlap.** The home Wi-Fi uses `192.168.1.x` (the laptop had `192.168.1.189` on 2026-12-17), the same range as the Mid-360 and the laptop's Ethernet address. Selecting Adapter `192.168.1.50` in Viewer 2 was enough, and internet kept working over Wi-Fi. Windows did try to reach a few home-network addresses (`.1`, `.155`, `.206`) over the lidar cable (unreachable there). On another Wi-Fi network, or with ROS drivers later, this may need attention (for example a phone hotspot, or Wi-Fi off during tests).
 - **Open (user, optional):** the Mid-360 firmware version hasn't been read. Viewer 2's main view doesn't show it; the settings (gear) panel might. Needed only before a firmware update.
-- **Blocked:** drive configuration decision. Needs the floor type, the wheel and motor measurements, and the user's choice.
-- **Blocked:** encoder purchase. Needs the motor rear-shaft check.
-- **Pending (user):** the folder rename from `1 - Mecanum SLAM Robot` to `slam robot` (D-017). Not done as of 2026-12-17: `../slam robot` doesn't exist.
+- **Not final:** drive configuration. Two wheels plus a caster is the working plan (D-027). Needs the measurements and the user's confirmation.
+- **Blocked:** encoder purchase. Needs a look at the back of one motor (D-005).
+- **Blocked:** shell design. Needs the final motors' measurements. The design guide's estimate (250–280 mm across) is wider than a 220 mm printer bed, so a one-piece shell may not fit (D-016).
+- **Gap:** the 2026-12-30 folder reorganization (commit `63f7b06`) has no session log. D-026 and the commit message describe it.
+- **Pending (user):** the folder rename from `1 - Mecanum SLAM Robot` to `slam robot` (D-017). Not done as of 2026-12-30: `../slam robot` doesn't exist.
 - **Privacy note for going public (D-020):** two S3 photos show the laptop's Lenovo service QR sticker, which may encode its serial number. Blur it before making the repository public. The RoboStudio screenshot's account email was painted over before adding it.
 - **Limitation:** the project folder is inside OneDrive. OneDrive sync can occasionally lock Git files.
 - **Limitation:** the push-guard hook can block harmless shell commands that contain `git push` as code (for example a heredoc). Use the Write tool for file content.
@@ -149,14 +159,16 @@ See `docs/ROADMAP.md` for the staged buying plan.
 
 ## 10. Unresolved decisions
 See `DECISIONS.md`:
-- **D-024** which lidar to use. No longer blocked: both lidars are the user's to keep and both work. Next step: the user's choice
-- **D-002** drive configuration
+- **D-027** the working plan as a whole (tentative)
+- **D-024** which lidar to use (tentative: the S3, with the Mid-360 later)
+- **D-002** drive configuration (tentative: two wheels plus a caster)
 - **D-005** encoder approach
-- **D-009** lidar model (likely replaced by D-024)
-- **D-010** microcontroller
+- **D-009** lidar purchase (tentative: none needed)
+- **D-010** microcontroller (tentative: the owned Pico W)
 - **D-012** ROS 2 bridge style
 - **D-013** development OS
-- **D-016** chassis design approach
+- **D-014** demo phases and frontier exploration (tentative)
+- **D-016** chassis design approach (tentative: 3D-printed shell)
 - **D-020** repository visibility
 - **D-023** whether and how to use Drake (pydrake) for learning
 - **D-026** repository folder layout (applied, waiting for the user to confirm)
@@ -173,12 +185,15 @@ See `DECISIONS.md`:
 - Agent tooling test results: section 7.
 
 ## 12. Highest-priority next steps
-1. **User: decide which lidar the robot uses (D-024).** The options and the assistant's recommendation (the S3 as the main lidar, the Mid-360 later) are in `DECISIONS.md`. Then drop or keep the RPLIDAR C1 purchase (D-009).
-2. **User: clean the Mid-360's optical window** (section 9), and check it and the M12 connector for damage. Optionally read the firmware version in Viewer 2's settings panel.
-3. **User:** fill in the measurement tables in `docs/guides/00-robot-design.md` (motors, wheels, room, printer), including the floor type and the motor rear-shaft check. This unblocks D-002 and D-005.
-4. **User:** rename the project folder (with VS Code closed; steps in the 2026-10-29 session log).
-5. Decide the development OS approach (D-013) and follow `docs/guides/01-laptop-setup.md`. Describe the separate RL project for D-023 (not blocking).
-6. **Agent, next time the S3 is plugged in:** run `tools/rplidar_info.ps1` from the repo to confirm the saved copy end to end.
+1. **User: look at the back of one motor** (or send a photo) for an encoder board or a shaft stub. This settles D-005 and what to buy.
+2. **User:** measure the motor's width and length, and note the printer's bed size, the filament on hand and the floor type (`docs/guides/00-robot-design.md`, section 1).
+3. **User + Agent, optional now:** check the label on the kit's accelerometer module (GY-521 or MPU-6050), then read it with the Pico W and measure its drift while still. Works on Windows and needs no other decision.
+4. **User + Agent:** design the shell once the motors are settled, and print one motor mount as a fit test first.
+5. Decide the development OS approach (D-013) and follow `docs/guides/01-laptop-setup.md`.
+6. **User:** rename the project folder (with VS Code closed; steps in the 2026-10-29 session log).
+7. **Agent, next time the S3 is plugged in:** run `tools/rplidar_info.ps1` from the repo to confirm the saved copy end to end.
+
+The Mid-360's window cleaning (section 9) can wait until that lidar is used again.
 
 ## 13. Last update
-2026-12-17, session `2026-12-17-lidar-bench-tests` (Claude session `c06515a8-f826-4012-bfd9-c267aebf5a8a`). Not committed yet. Previous: 2026-12-16, session `2026-12-16-lidar-bench-setup` (committed as `e39fbfa`).
+2026-12-30, session `2026-12-30-working-plan` (Claude session `ac49f0e4-9c42-43bc-9a6d-96aae19d51a8`): working plan saved (D-027). Not committed yet. Previous: 2026-12-30, folder reorganization (committed as `63f7b06`); 2026-12-17, session `2026-12-17-lidar-bench-tests` (committed as `8b25d5c`).
