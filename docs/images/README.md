@@ -1,6 +1,6 @@
 # Project photos and screenshots
 
-Photos of the hardware and screenshots of bench tests, one folder per item. Test results and what they prove are recorded in `../../PROJECT_STATUS.md`; the images are supporting evidence.
+Photos of the hardware and screenshots of bench tests, one folder per item. Test results and what they prove are recorded in `../PROJECT_STATUS.md`; the images are supporting evidence.
 
 **Privacy check before adding an image:**
 - **Photos:** make sure there's no location data. Phone cameras often save GPS coordinates in EXIF metadata. The photos below were checked on 2026-12-17: each holds only a JFIF header (no EXIF, XMP or IPTC block), and nothing follows the end-of-image marker. They came through WhatsApp, which removes that metadata.

@@ -1,9 +1,9 @@
 # Roadmap: Slam Robot (proposed build plan)
 
-**Status: Planned.** Nothing below is built yet. This is the proposed plan (D-011, D-014, D-015). What actually exists is in `../PROJECT_STATUS.md`.
+**Status: Planned.** Nothing below is built yet. This is the proposed plan (D-011, D-014, D-015). What actually exists is in `PROJECT_STATUS.md`.
 **Drive configuration is undecided** (D-002). Steps marked *(mecanum only)* or *(2WD only)* apply only if that layout is chosen.
 
-Get a rough version of each step working end to end before polishing it. Both RBE 3002 write-ups (`../RESEARCH.md`) say fitting the pieces together was the hardest part.
+Get a rough version of each step working end to end before polishing it. Both RBE 3002 write-ups (`RESEARCH.md`) say fitting the pieces together was the hardest part.
 
 ## The measured result (deliverable)
 How well does the robot know where it is, and how much does combining sensors help? Three estimates are compared against tape marks on the floor:
@@ -58,12 +58,12 @@ Rough total before any onboard computer: $255–325.
   - lidar as the highest point, as low as practical
   - *(4-wheel layouts only)* a pivoting axle
 - Model it in Onshape and export a URDF with onshape-to-robot.
-- Guide: [steps/00-robot-design.md](../steps/00-robot-design.md)
+- Guide: [guides/00-robot-design.md](guides/00-robot-design.md)
 - Done when: the guide's checklist is complete and the URDF is exported.
 
 ### 1. Set up the laptop (free)
 - Ubuntu 24.04 + ROS 2 Jazzy (D-013), and a clone of the GitHub repo.
-- Guide: [steps/01-laptop-setup.md](../steps/01-laptop-setup.md)
+- Guide: [guides/01-laptop-setup.md](guides/01-laptop-setup.md)
 - Done when: Nav2's TurtleBot3 simulation drives itself to a goal you click.
 
 ### 2. Simulate first (free)

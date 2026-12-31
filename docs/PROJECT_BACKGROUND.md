@@ -88,8 +88,8 @@ The full proposed plan is in `docs/ROADMAP.md`.
   - Kai Nakamura's "Autonomous Mapping Robot" portfolio page: frontier exploration, A*, pure pursuit.
   - Team 15's final report (Haahr, Morris, Shin, Dec 2021). The user shared the PDF in chat; it isn't stored in the repo. It covers frontier finding with OpenCV, A* in C-space, a localization helper, and state-machine controllers. Their lessons are summarized in `RESEARCH.md`.
 - Step guides:
-  - `steps/00-robot-design.md`: measurements, requirements, layout options
-  - `steps/01-laptop-setup.md`: Ubuntu and ROS 2 install guide; commands checked against the official docs, not yet run
+  - `docs/guides/00-robot-design.md`: measurements, requirements, layout options
+  - `docs/guides/01-laptop-setup.md`: Ubuntu and ROS 2 install guide; commands checked against the official docs, not yet run
 
 ## 7. Development environment
 - **Laptop:** Lenovo 83LY, Intel i9-14900HX, 32 GB RAM, NVIDIA RTX 5070 Laptop GPU, 1 TB SSD (296 GB free on 2026-10-27), Windows 11 Home, UEFI + GPT. Fast Startup on. Encryption query returned "not encrypted".
@@ -100,7 +100,7 @@ The full proposed plan is in `docs/ROADMAP.md`.
   - Silicon Labs CP210x Universal Windows Driver 11.6.0.420, installed by the user on 2026-12-17. The S3 adapter is on COM6.
   - Livox Viewer 2.3.0 in `C:\Users\nuhbm\LivoxViewer2\LivoxViewer_2.3.0_Win64\` (outside OneDrive). Allowed through Windows Firewall on Public networks.
   - `tools/rplidar_info.ps1` in this repo: a read-only S3 info and health check.
-  - Vendor downloads sit in the project root and are ignored by Git.
+  - Vendor downloads (installers, manuals) sit in `vendor/` and are ignored by Git.
 - **Reading vendor PDFs (agents):** `pdftotext` is available in Git Bash, and `pypdf` 6.19.0 in Python. The web-fetch agent can't extract PDF text, but it saves the PDF locally, so run `pdftotext` on that file.
 - **Project folder:** `C:\Users\nuhbm\OneDrive\Desktop\nuhs projects\`, to be renamed from `1 - Mecanum SLAM Robot` to `slam robot` (D-017; still pending on 2026-12-17). It is synced by OneDrive (D-021).
 - **GitHub:** `https://github.com/nuhshaheer/slam-robot`, private (D-020), branch `main`. Created 2026-10-29 under the old account name `nuhshaheer-2007`; old URLs redirect.

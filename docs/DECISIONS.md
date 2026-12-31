@@ -29,7 +29,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - Two-wheel self-balancing (see D-003)
 - **Evidence:** A mecanum-on-carpet preprint (start-up deadzone about 75% wider, turning differs by direction; see RESEARCH.md). gm0 mecanum guidance. linorobot2 supports both mecanum and 2WD with the candidate parts.
 - **Recommendation history:** 2026-10-26, before the portfolio goal was stated, the assistant recommended 2WD for simplicity. Later that day, after the user stated the portfolio goal, it recommended mecanum on a hard floor and 2WD on carpet. Neither recommendation was accepted.
-- **Blocked on:** floor type and wheel/motor measurements (`steps/00-robot-design.md`), then the user's choice.
+- **Blocked on:** floor type and wheel/motor measurements (`docs/guides/00-robot-design.md`), then the user's choice.
 
 ### D-003: Two-wheel self-balancing robot with lidar
 - **Date:** 2026-10-26
@@ -131,7 +131,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Decision / question:** Ubuntu 24.04 + ROS 2 Jazzy, dual-booted with Windows (recommended), or Linux only. User, 2026-10-27: "I'll probably change this PC to a linux or smth", then asked to hold until the robot design is done.
 - **Context and reasoning:** Nav2 and slam_toolbox are built for Ubuntu. WSL2 works, but USB passthrough for the microcontroller and lidar adds hassle. Ubuntu 26.04 + ROS 2 Lyrical is the fallback if the new laptop hardware needs a newer kernel.
 - **Alternatives considered:** WSL2. Linux only. Ubuntu 26.04 + Lyrical.
-- **Evidence:** Laptop check (2026-10-27). Official install docs (`steps/01-laptop-setup.md`).
+- **Evidence:** Laptop check (2026-10-27). Official install docs (`docs/guides/01-laptop-setup.md`).
 
 ### D-014: Demo phases, mission manager and autonomous exploration
 - **Date:** 2026-10-27
@@ -292,3 +292,20 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - The repository is private now but may become public (D-020), so privacy is checked before adding, not after.
 - **Alternatives considered:** Keep images out of Git (ignored, local only). Leave scripts in the agent's temporary folder.
 - **Evidence:** `docs/images/README.md` (checks done on 2026-12-17); `tools/rplidar_info.ps1`.
+
+### D-026: Repository folder layout
+- **Date:** 2026-12-30
+- **Status:** tentative (the user asked for the tidy-up; the exact layout is the agent's choice and waits for the user's OK)
+- **Decision / question:** User: "make everything neat and tidy in the folder so its easy for people to navigate on the github". Layout applied:
+  - The root holds only `README.md`, `CLAUDE.md` and the Git dotfiles, plus the folders `docs/`, `tools/` and `.claude/`.
+  - `PROJECT_STATUS.md`, `PROJECT_BACKGROUND.md`, `DECISIONS.md`, `TODO.md` and `RESEARCH.md` moved from the root to `docs/`, next to `ROADMAP.md`. File names are unchanged.
+  - `steps/` became `docs/guides/`.
+  - New `docs/README.md` (index of the documents) and `docs/guides/agent-workflow.md` (the Claude Code and commit instructions, moved out of `README.md`).
+  - Vendor installers and manuals moved into `vendor/`, which exists only on the laptop (ignored by Git).
+- **Context and reasoning:**
+  - The root had 7 Markdown files, so a GitHub visitor had to scroll past them to reach the README.
+  - `README.md` and `CLAUDE.md` stay in the root because GitHub and Claude Code look for them there.
+  - The handoff system (D-019) is unchanged apart from the paths. `check_docs.sh`, its tests, `/catchup`, `/wrap` and `CLAUDE.md` were updated to match.
+  - Older session logs keep the old paths, because they are history.
+- **Alternatives considered:** Keep the handoff files in the root and move only `RESEARCH.md` and `steps/` (less change, but the root stays crowded).
+- **Evidence:** the test suite and `check_docs.sh`, run after the move on 2026-12-30.

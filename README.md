@@ -1,65 +1,59 @@
 # Slam Robot
 
-A small mobile robot that maps a room with a 2D lidar (SLAM) and then navigates it on its own, using ROS 2. It's a portfolio and learning project. The headline result will be a measured comparison of how well the robot knows its position: wheel odometry alone vs. sensor fusion (EKF) vs. lidar SLAM, against tape marks on the floor.
+A small mobile robot that maps a room with a lidar (SLAM) and then navigates it on its own, using ROS 2. It's a portfolio and learning project.
+
+The headline result will be a measured comparison of how well the robot knows its position, checked against tape marks on the floor:
+1. **Wheel odometry** alone
+2. **Sensor fusion** (EKF: wheels + gyro)
+3. **Lidar SLAM**
+
+<img src="docs/images/livox-mid360/mid360-viewer2-room.png" alt="3D point cloud of a room from the Livox Mid-360 bench test" width="560">
+
+*A room seen by the Livox Mid-360 lidar during its bench test, 2026-12-17. [More photos and screenshots](docs/images/README.md)*
 
 ## Current status
-**Planning and design stage.** No robot has been built and no robot software exists yet. The drive configuration (two-wheel differential, mecanum, or other) is still undecided. Full details: [PROJECT_STATUS.md](PROJECT_STATUS.md).
+**Planning and design stage.** No robot has been built and no robot software exists yet.
 
-## Requirements (known so far)
-- **Hardware owned:** 4× 12 V 200 RPM DC gearmotors, 4× mecanum wheels, 4× L298N motor drivers, 2× IRF520 MOSFET driver modules, an Arduino, a breadboard, a Creality Ender 3 printer. Nothing is measured or tested yet.
-- **Lidars owned:** an RPLIDAR S3 (2D) and a Livox Mid-360 (3D), both bench-tested on the Windows laptop on 2026-12-17. Which one the robot uses isn't decided yet (D-024). Photos and screenshots: [docs/images/](docs/images/README.md).
-- **Hardware planned, not bought:** encoders, an IMU, a Raspberry Pi Pico, battery and power parts. A 2D lidar was also planned, but probably isn't needed now. See [docs/ROADMAP.md](docs/ROADMAP.md).
-- **Software planned:** Ubuntu + ROS 2 (slam_toolbox, Nav2, robot_localization), Gazebo for simulation, Onshape for CAD.
-- **For the agent workflow in this repo:** Git, GitHub CLI (`gh`), bash (Git Bash on Windows), Python 3, Claude Code.
-
-## Development environment setup
-- **Robot development:** follow [steps/01-laptop-setup.md](steps/01-laptop-setup.md) (Ubuntu 24.04 + ROS 2 Jazzy). Its commands were taken from the official docs but **have not been run on this project's laptop yet**.
-- **Agent workflow (Windows or Linux):**
-  ```bash
-  git clone https://github.com/nuhshaheer/slam-robot.git        # clone not tested yet; the first commit is on GitHub
-  cd slam-robot
-  bash .claude/scripts/tests/test_agent_scripts.sh               # verified 2026-10-29 on the Windows laptop
-  ```
-  The repository is private for now, so cloning needs access (`gh auth login`).
-
-There is no robot code to run yet. The only runnable tests are the agent-workflow tests above.
-
-## Documentation map
-| File | What it holds |
+| Area | State |
 |---|---|
-| [PROJECT_STATUS.md](PROJECT_STATUS.md) | What exists and works right now (source of truth) |
-| [TODO.md](TODO.md) | What to do next, by priority |
-| [PROJECT_BACKGROUND.md](PROJECT_BACKGROUND.md) | Purpose, requirements, constraints, options, environment |
-| [DECISIONS.md](DECISIONS.md) | Every significant decision and its status |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | The proposed build plan and buying plan |
-| [RESEARCH.md](RESEARCH.md) | Similar projects, lessons, design references, sources |
-| [steps/](steps/) | Step-by-step guides (robot design, laptop setup) |
-| [docs/sessions/SESSION_LOG.md](docs/sessions/SESSION_LOG.md) | Index of work sessions, linking a detailed log for each |
-| [docs/images/](docs/images/README.md) | Hardware photos and bench-test screenshots (checked for location data and personal details before adding) |
-| [tools/](tools/) | Bench-test helpers. `rplidar_info.ps1`: read-only RPLIDAR info and health check on Windows (how to run it is in its header) |
-| [CLAUDE.md](CLAUDE.md) | Rules for AI agents working on this repo |
+| Lidars | RPLIDAR S3 (2D) and Livox Mid-360 (3D) both bench-tested on Windows. Which one the robot uses isn't decided yet |
+| Drive type | Undecided (two-wheel differential, mecanum, or other) |
+| Chassis, wiring, firmware, ROS 2 | Not started |
 
-## Working with Claude Code: `/catchup` and `/wrap`
-This repo is set up so that one AI session can end and a brand-new one can pick up exactly where it left off, using only the files in the repo.
+Full details: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md). What's next: [docs/TODO.md](docs/TODO.md).
 
-- **Start of a session: type `/catchup`.**
-  - It checks the repo and safely pulls new commits from GitHub (fast-forward only; it stops and explains if anything could overwrite your work).
-  - It reads the docs in order, checks them against the actual files, and reports what exists, what's next, and any problems.
-- **End of a session: type `/wrap`.**
-  - It audits the whole repo, updates the status, TODO, decisions and background files, and writes this session's log (or updates it if you run `/wrap` again).
-  - It runs the checks and tells you exactly which Git commands to run.
-- **Claude never pushes to GitHub.** That's enforced by permission rules and a hook in `.claude/`. You run every push yourself.
+## Where to find things
 
-## Committing and pushing after `/wrap`
-`/wrap` ends with a ready-to-copy list of commands for the current state of the repo. Run them yourself in a terminal **in the project folder**. In VS Code, use *Terminal → New Terminal*; it opens in the project folder. Typical shape:
+| I want to... | Go to |
+|---|---|
+| See what exists and works right now | [Project status](docs/PROJECT_STATUS.md) |
+| See the build plan and buying plan | [Roadmap](docs/ROADMAP.md) |
+| See what's being worked on next | [To-do list](docs/TODO.md) |
+| Know why something was chosen | [Decisions](docs/DECISIONS.md) |
+| Read the goals, requirements and constraints | [Project background](docs/PROJECT_BACKGROUND.md) |
+| See similar projects and sources | [Research](docs/RESEARCH.md) |
+| Follow a step-by-step guide | [Robot design](docs/guides/00-robot-design.md), [laptop setup](docs/guides/01-laptop-setup.md) |
+| Look at hardware photos and test screenshots | [Images](docs/images/README.md) |
+| Read what happened in each work session | [Session logs](docs/sessions/SESSION_LOG.md) |
 
-```bash
-git status                     # see what changed
-git diff                       # review changes to files Git already tracks
-git add -- FILE1 FILE2 ...     # stage exactly the files /wrap listed (not "git add .")
-git diff --cached --stat       # confirm what will be committed
-git commit -m "Short summary of the session"
-git push                       # the very first push is: git push -u origin main
+## Folder layout
+```
+slam-robot/
+├── README.md       You are here
+├── CLAUDE.md       Rules for AI agents working on this repo
+├── docs/           All project documents (start with docs/README.md)
+│   ├── guides/     Step-by-step guides
+│   ├── images/     Hardware photos and bench-test screenshots
+│   └── sessions/   One log per work session
+├── tools/          Bench-test helper scripts
+└── .claude/        Claude Code commands, helper scripts and safety rules
 ```
 
-Success looks like: `git status` says "Your branch is up to date with 'origin/main'", and the commit appears at https://github.com/nuhshaheer/slam-robot/commits/main.
+## Hardware and software
+- **Owned:** 4× 12 V 200 RPM DC gearmotors, 4× mecanum wheels, 4× L298N motor drivers, 2× IRF520 MOSFET driver modules, an Arduino, a breadboard, a Creality Ender 3 printer, and the two lidars. Only the lidars have been tested so far.
+- **Planned, not bought:** encoders, an IMU, a Raspberry Pi Pico, battery and power parts.
+- **Software planned:** Ubuntu + ROS 2 (slam_toolbox, Nav2, robot_localization), Gazebo for simulation, Onshape for CAD.
+
+There's no robot code to run yet. What can be run today:
+- [tools/rplidar_info.ps1](tools/rplidar_info.ps1): read-only RPLIDAR info and health check for Windows. Instructions are at the top of the file.
+- The tests for the repo's own helper scripts: see [Working with Claude Code](docs/guides/agent-workflow.md).

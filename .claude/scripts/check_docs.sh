@@ -46,7 +46,7 @@ session_sections=(
 decision_statuses="proposed tentative accepted rejected superseded"
 
 # --- Required files -------------------------------------------------------------------
-for f in CLAUDE.md README.md PROJECT_STATUS.md PROJECT_BACKGROUND.md DECISIONS.md TODO.md \
+for f in CLAUDE.md README.md docs/README.md docs/PROJECT_STATUS.md docs/PROJECT_BACKGROUND.md docs/DECISIONS.md docs/TODO.md \
          docs/sessions/SESSION_LOG.md .gitignore; do
   if [ -s "$f" ]; then pass "exists: $f"; else fail "missing or empty: $f"; fi
 done
@@ -99,8 +99,8 @@ if [ -s "$index" ]; then
 fi
 
 # --- PROJECT_STATUS freshness ----------------------------------------------------------------
-if [ -s PROJECT_STATUS.md ]; then
-  status_date=$(grep -m1 -E 'Last updated:' PROJECT_STATUS.md | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -n1)
+if [ -s docs/PROJECT_STATUS.md ]; then
+  status_date=$(grep -m1 -E 'Last updated:' docs/PROJECT_STATUS.md | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -n1)
   if [ -z "$status_date" ]; then
     fail "PROJECT_STATUS.md has no 'Last updated: YYYY-MM-DD' line"
   elif [ -n "$newest_log_date" ] && [[ "$status_date" < "$newest_log_date" ]]; then
@@ -111,8 +111,8 @@ if [ -s PROJECT_STATUS.md ]; then
 fi
 
 # --- DECISIONS.md -------------------------------------------------------------------------
-if [ -s DECISIONS.md ]; then
-  ids=$(grep -oE '^### D-[0-9]+' DECISIONS.md | sed 's/^### //')
+if [ -s docs/DECISIONS.md ]; then
+  ids=$(grep -oE '^### D-[0-9]+' docs/DECISIONS.md | sed 's/^### //')
   dupes=$(printf '%s\n' "$ids" | sort | uniq -d)
   if [ -n "$dupes" ]; then
     for d in $dupes; do fail "DECISIONS.md: duplicate decision ID $d"; done
@@ -134,7 +134,7 @@ if [ -s DECISIONS.md ]; then
       for (i = 1; i <= n; i++) if (w[i] != "") { st = tolower(w[i]); break }
     }
     END { if (id != "") print id "|" st }
-  ' DECISIONS.md)
+  ' docs/DECISIONS.md)
 fi
 
 # --- Relative links in the docs ------------------------------------------------------------

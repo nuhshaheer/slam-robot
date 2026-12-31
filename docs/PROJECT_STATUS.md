@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-17 (session `2026-12-17-lidar-bench-tests`)
 **Last commit:** `e39fbfa` "Record lidar access and first bench-test setup (D-024); ignore vendor downloads" (2026-12-16), pushed by the user. `origin/main` points to it (`git_sync.sh` and `git rev-parse origin/main HEAD`, 2026-12-17). Earlier: `a891a04` (2026-11-11), `c02ca13` (2026-11-07), `9d58fb5` (2026-10-29).
 
-This file describes the project **as it actually exists**. For the intended design, see `docs/ROADMAP.md` and `steps/`. Status words follow `CLAUDE.md`.
+This file describes the project **as it actually exists**. For the intended design, see `docs/ROADMAP.md` and `docs/guides/`. Status words follow `CLAUDE.md`.
 
 ## 1. Overview and current goals
 A small mobile robot that maps the user's room with a 2D lidar (SLAM) and navigates it on its own using ROS 2. Portfolio and learning project. Planned headline result: measured localization error of wheel odometry vs. EKF sensor fusion vs. lidar SLAM, against tape marks on the floor.
@@ -11,7 +11,7 @@ A small mobile robot that maps the user's room with a 2D lidar (SLAM) and naviga
 Current goals, in order:
 1. Decide which lidar the robot uses (D-024). Both lidars are now the user's to keep and both passed a bench test on 2026-12-17, so the decision is no longer blocked.
 2. Measure the parts on hand and the room, then decide the drive configuration (D-002).
-3. Design the robot (`steps/00-robot-design.md`).
+3. Design the robot (`docs/guides/00-robot-design.md`).
 4. Set up the development computer (Linux + ROS 2) and simulate before buying parts.
 
 ## 2. Current development stage
@@ -19,7 +19,7 @@ Current goals, in order:
 - No robot has been built. No robot software exists.
 - No parts have been bought for this project. The user got a 12 V DC adapter and a barrel-to-screw-terminal adapter for the Mid-360 bench test (user-reported, 2026-12-17; source and rating not reported).
 - Two lidars, an RPLIDAR S3 (2D) and a Livox Mid-360 (3D), are the user's to keep (user, 2026-12-17: "i can keep both"). Both were bench-tested on the Windows laptop on 2026-12-17 and work (section 7). Neither has been used with ROS yet.
-- The repository holds planning docs, research notes, step guides, the agent handoff tooling (`/catchup`, `/wrap`), one bench-test helper script (`tools/`), and hardware photos and screenshots (`docs/images/`).
+- The repository holds project documents, research notes and guides (`docs/`), the agent handoff tooling (`/catchup`, `/wrap`, in `.claude/`), one bench-test helper script (`tools/`), and hardware photos and screenshots (`docs/images/`). It was reorganized on 2026-12-30 (D-026).
 
 ## 3. Architecture
 None built. Proposed architecture (**Tentative**, see `docs/ROADMAP.md`):
@@ -82,7 +82,7 @@ See `docs/ROADMAP.md` for the staged buying plan.
   - **Silicon Labs CP210x driver:** the user installed the "CP210x Universal Windows Driver" on 2026-12-17: driver 11.6.0.420, dated 2026-08-13, service `silabser`. The S3's adapter now shows as "Silicon Labs CP210x USB to UART Bridge (COM6)". It replaced driver 4.40.1.0 (2007; services `slabbus` and `slabser`) that Windows had installed by itself, which froze the port (section 9).
   - **Livox Viewer 2.3.0:** unzipped by the agent on 2026-12-17 to `C:\Users\nuhbm\LivoxViewer2\LivoxViewer_2.3.0_Win64\` (outside OneDrive); run `LivoxViewer2.exe`. It runs on this Windows 11 laptop. Windows Firewall has inbound "Allow" rules for it on the Public profile (the user allowed it at the prompt). In Viewer 2, "Adapter" must be set to `192.168.1.50`.
   - **Laptop Ethernet ("Ethernet", Realtek):** set by the user on 2026-12-17 to static IPv4 `192.168.1.50` / `255.255.255.0`, with no gateway and no DNS. Wi-Fi is unaffected. To use that port for internet through a router later, switch it back to "Obtain an IP address automatically".
-- **Vendor downloads:** 7 files in the project root (Livox Viewer zip, three Livox PDFs, the RoboStudio app note PDF, the RoboStudio installer zip and its unpacked `.exe`). They are kept locally and ignored by Git (`.gitignore`, 2026-12-16), because the Livox zip exceeds GitHub's 100 MB file limit and the manuals belong to the vendors.
+- **Vendor downloads:** 7 files in `vendor/` (moved there from the project root on 2026-12-30: Livox Viewer zip, three Livox PDFs, the RoboStudio app note PDF, the RoboStudio installer zip and its unpacked `.exe`). They are kept locally and ignored by Git (`.gitignore`, 2026-12-16), because the Livox zip exceeds GitHub's 100 MB file limit and the manuals belong to the vendors.
 - **Git:**
   - Local repo on `main`, tracking `origin/main`.
   - Remote `origin` = `https://github.com/nuhshaheer/slam-robot` (private). The account was renamed from `nuhshaheer-2007` before 2026-11-05; the old URL redirects.
@@ -159,6 +159,7 @@ See `DECISIONS.md`:
 - **D-016** chassis design approach
 - **D-020** repository visibility
 - **D-023** whether and how to use Drake (pydrake) for learning
+- **D-026** repository folder layout (applied, waiting for the user to confirm)
 
 ## 11. Test results and measurements
 - **RPLIDAR S3** (2026-12-17, Windows, laptop USB power only):
@@ -174,9 +175,9 @@ See `DECISIONS.md`:
 ## 12. Highest-priority next steps
 1. **User: decide which lidar the robot uses (D-024).** The options and the assistant's recommendation (the S3 as the main lidar, the Mid-360 later) are in `DECISIONS.md`. Then drop or keep the RPLIDAR C1 purchase (D-009).
 2. **User: clean the Mid-360's optical window** (section 9), and check it and the M12 connector for damage. Optionally read the firmware version in Viewer 2's settings panel.
-3. **User:** fill in the measurement tables in `steps/00-robot-design.md` (motors, wheels, room, printer), including the floor type and the motor rear-shaft check. This unblocks D-002 and D-005.
+3. **User:** fill in the measurement tables in `docs/guides/00-robot-design.md` (motors, wheels, room, printer), including the floor type and the motor rear-shaft check. This unblocks D-002 and D-005.
 4. **User:** rename the project folder (with VS Code closed; steps in the 2026-10-29 session log).
-5. Decide the development OS approach (D-013) and follow `steps/01-laptop-setup.md`. Describe the separate RL project for D-023 (not blocking).
+5. Decide the development OS approach (D-013) and follow `docs/guides/01-laptop-setup.md`. Describe the separate RL project for D-023 (not blocking).
 6. **Agent, next time the S3 is plugged in:** run `tools/rplidar_info.ps1` from the repo to confirm the saved copy end to end.
 
 ## 13. Last update

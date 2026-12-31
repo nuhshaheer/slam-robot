@@ -1,6 +1,6 @@
 # Session log index
 
-One row per meaningful work session, newest last. Each row links to the detailed log. Current state is in `../../PROJECT_STATUS.md`, so there's no need to read every log.
+One row per meaningful work session, newest last. Each row links to the detailed log. Current state is in `../PROJECT_STATUS.md`, so there's no need to read every log.
 
 | Date | Log | Objective | Outcome | Milestone / blocker |
 |---|---|---|---|---|

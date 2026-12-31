@@ -199,9 +199,9 @@ echo "== check_docs.sh =="
 make_docs() { # dir: a minimal, valid documentation set with one session log
   local d=$1
   mkdir -p "$d/docs/sessions"
-  for f in CLAUDE.md README.md PROJECT_BACKGROUND.md TODO.md .gitignore; do printf '# %s\n' "$f" >"$d/$f"; done
-  printf '# Status\n\n**Last updated:** 2026-01-02\n' >"$d/PROJECT_STATUS.md"
-  printf '# Decisions\n\n### D-001: Example\n- **Status:** accepted\n\n### D-002: Other\n- **Status:** tentative (waiting)\n' >"$d/DECISIONS.md"
+  for f in CLAUDE.md README.md docs/README.md docs/PROJECT_BACKGROUND.md docs/TODO.md .gitignore; do printf '# %s\n' "$f" >"$d/$f"; done
+  printf '# Status\n\n**Last updated:** 2026-01-02\n' >"$d/docs/PROJECT_STATUS.md"
+  printf '# Decisions\n\n### D-001: Example\n- **Status:** accepted\n\n### D-002: Other\n- **Status:** tentative (waiting)\n' >"$d/docs/DECISIONS.md"
   cp "$template" "$d/docs/sessions/2026-01-02-test.md"
   printf '# Sessions\n\n| Date | Log |\n|---|---|\n| 2026-01-02 | [2026-01-02-test.md](2026-01-02-test.md) |\n' >"$d/docs/sessions/SESSION_LOG.md"
 }
@@ -214,7 +214,7 @@ d="$work/docs-valid"; make_docs "$d"; run_docs "$d"
 expect_docs "docs: valid set passes (template has every required section)" 0
 
 d="$work/docs-unindexed"; make_docs "$d"; cp "$template" "$d/docs/sessions/2026-01-03-extra.md"
-printf '**Last updated:** 2026-01-03\n' >"$d/PROJECT_STATUS.md"; run_docs "$d"
+printf '**Last updated:** 2026-01-03\n' >"$d/docs/PROJECT_STATUS.md"; run_docs "$d"
 expect_docs "docs: session log missing from index fails" 1 "not listed"
 
 d="$work/docs-dup-index"; make_docs "$d"
@@ -231,11 +231,11 @@ run_docs "$d"
 expect_docs "docs: session log without a required section fails" 1 "Failed approaches"
 
 d="$work/docs-bad-status"; make_docs "$d"
-printf '\n### D-003: Bad\n- **Status:** maybe\n' >>"$d/DECISIONS.md"; run_docs "$d"
+printf '\n### D-003: Bad\n- **Status:** maybe\n' >>"$d/docs/DECISIONS.md"; run_docs "$d"
 expect_docs "docs: invalid decision status fails" 1 "invalid status 'maybe'"
 
 d="$work/docs-dup-decision"; make_docs "$d"
-printf '\n### D-001: Again\n- **Status:** accepted\n' >>"$d/DECISIONS.md"; run_docs "$d"
+printf '\n### D-001: Again\n- **Status:** accepted\n' >>"$d/docs/DECISIONS.md"; run_docs "$d"
 expect_docs "docs: duplicate decision ID fails" 1 "duplicate decision ID D-001"
 
 d="$work/docs-broken-link"; make_docs "$d"
@@ -243,11 +243,11 @@ printf 'See [the plan](docs/NOPE.md).\n' >>"$d/README.md"; run_docs "$d"
 expect_docs "docs: broken relative link fails" 1 "broken link"
 
 d="$work/docs-stale-status"; make_docs "$d"
-printf '**Last updated:** 2025-12-31\n' >"$d/PROJECT_STATUS.md"; run_docs "$d"
+printf '**Last updated:** 2025-12-31\n' >"$d/docs/PROJECT_STATUS.md"; run_docs "$d"
 expect_docs "docs: status older than the newest session log fails" 1 "older than the newest session log"
 
-d="$work/docs-missing-file"; make_docs "$d"; rm "$d/TODO.md"; run_docs "$d"
-expect_docs "docs: missing required file fails" 1 "missing or empty: TODO.md"
+d="$work/docs-missing-file"; make_docs "$d"; rm "$d/docs/TODO.md"; run_docs "$d"
+expect_docs "docs: missing required file fails" 1 "missing or empty: docs/TODO.md"
 
 d="$work/docs-dup-session"; make_docs "$d"
 sed 's/^\*\*Session ID:\*\*.*/**Session ID:** abc/' "$template" >"$d/docs/sessions/2026-01-02-test.md"

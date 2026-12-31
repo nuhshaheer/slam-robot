@@ -6,12 +6,12 @@ Slam Robot is a portfolio and learning project. The goal is a small mobile robot
 ## Start of every session
 Run `/catchup`. It syncs safely from GitHub and reads the docs. If you can't run it, read in this order:
 1. `CLAUDE.md` (this file)
-2. `PROJECT_STATUS.md`: current state; the source of truth for "what exists and works"
-3. `TODO.md`: what to do next
-4. `PROJECT_BACKGROUND.md`: durable context, requirements, options, environment
-5. `DECISIONS.md`: what's decided, what's tentative, and why
+2. `docs/PROJECT_STATUS.md`: current state; the source of truth for "what exists and works"
+3. `docs/TODO.md`: what to do next
+4. `docs/PROJECT_BACKGROUND.md`: durable context, requirements, options, environment
+5. `docs/DECISIONS.md`: what's decided, what's tentative, and why
 6. `docs/sessions/SESSION_LOG.md`, then the most recent session log or two
-7. Only when needed: `docs/ROADMAP.md`, `RESEARCH.md`, `steps/*.md`
+7. Only when needed: `docs/ROADMAP.md`, `docs/RESEARCH.md`, `docs/guides/*.md`
 
 ## Commands
 - **`/catchup`**: verifies the repo, runs `.claude/scripts/git_sync.sh` (fetch, then fast-forward only when safe, never push), reads the docs, runs `.claude/scripts/check_docs.sh`, compares docs with the repo, and reports a handoff summary and the next task.
@@ -32,13 +32,16 @@ Keep project knowledge **in the repository**, not in conversation history. A new
 
 | File | Holds | Update when |
 |---|---|---|
-| `PROJECT_STATUS.md` | The current state, concise | Anything about the current state changes |
-| `TODO.md` | Actionable tasks by priority, with how to verify each | Tasks are found, done or blocked |
-| `PROJECT_BACKGROUND.md` | Durable context: purpose, requirements, constraints, options, environment | Lasting facts are learned |
-| `DECISIONS.md` | Chronological decision record (never delete; supersede) | A decision is made, changed or reopened |
+| `docs/PROJECT_STATUS.md` | The current state, concise | Anything about the current state changes |
+| `docs/TODO.md` | Actionable tasks by priority, with how to verify each | Tasks are found, done or blocked |
+| `docs/PROJECT_BACKGROUND.md` | Durable context: purpose, requirements, constraints, options, environment | Lasting facts are learned |
+| `docs/DECISIONS.md` | Chronological decision record (never delete; supersede) | A decision is made, changed or reopened |
 | `docs/sessions/SESSION_LOG.md` | Index: one row per session log | A session log is created or updated |
 | `docs/sessions/YYYY-MM-DD-topic.md` | Detailed history of one session | `/wrap` |
-| `README.md` | Public overview and how to use the repo | Setup, structure or workflow changes |
+| `README.md` | Public overview and navigation | Setup, structure or workflow changes |
+| `docs/README.md` | Index of everything in `docs/` | A document or folder is added, moved or removed |
+| `docs/RESEARCH.md` | Similar projects, facts and sources | Something is researched |
+| `docs/guides/` | Step-by-step guides, and how to use this repo with Claude Code | A step or the workflow changes |
 | `docs/ROADMAP.md` | Proposed build plan (planned, not done) | The plan changes |
 
 **Status words** (use them exactly, everywhere):
@@ -54,7 +57,7 @@ Rules:
 - Keep three things distinct: a feature described in docs, a feature present in code, and a feature that works. **Simulation is not hardware verification.**
 - Record failed approaches and why they failed, so nobody repeats them.
 - Mark uncertainty explicitly ("user-reported, not verified", "estimate").
-- Decision statuses in `DECISIONS.md`: proposed, tentative, accepted, rejected, superseded. Only the user can make a design decision "accepted".
+- Decision statuses in `docs/DECISIONS.md`: proposed, tentative, accepted, rejected, superseded. Only the user can make a design decision "accepted".
 - Don't rewrite historical session logs. Only the current session's log may be edited.
 - `check_docs.sh` must pass before a handoff.
 
@@ -66,6 +69,6 @@ Rules:
 ## Environment notes
 - Current machine: Windows 11 laptop. Claude Code runs in VS Code; its Bash tool is Git Bash. The project folder is `C:\Users\nuhbm\OneDrive\Desktop\nuhs projects\slam robot`. On 2026-10-29 it was still named `1 - Mecanum SLAM Robot`, with a rename pending (D-017); check which name exists. Paths contain spaces, so always quote them. Neither name implies a drive type.
 - The project folder is inside OneDrive. OneDrive sync and Git can occasionally conflict (locked files). If Git reports a lock or a strange error, pause OneDrive sync and retry. GitHub, not OneDrive, is the backup of record.
-- The user plans to move development to Linux (Ubuntu + ROS 2) later; see `steps/01-laptop-setup.md`. Keep scripts portable (bash, LF line endings, enforced by `.gitattributes`).
+- The user plans to move development to Linux (Ubuntu + ROS 2) later; see `docs/guides/01-laptop-setup.md`. Keep scripts portable (bash, LF line endings, enforced by `.gitattributes`).
 - Python is available as `python3` and `python`. jq is not installed.
 - If the push-guard hook ever blocks a harmless command (for example a heredoc that writes text containing "git push"), use the Write tool for file content instead.

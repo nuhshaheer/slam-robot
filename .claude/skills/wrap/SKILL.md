@@ -25,7 +25,7 @@ Topic hint from the user (may be empty): $ARGUMENTS
    - **Exit code 2 means possible secrets.** Stop. Show the user the flagged lines. Never include those files in the commit commands until the user has reviewed them.
 2. Inspect the changes: `git diff` for tracked files, and read the new untracked files that are commit candidates.
 3. **Separate this session's work from changes that were already there.** Use what you did in this conversation (and the `WORKTREE` line from `/catchup`, if it ran). If a change wasn't made in this session and you can't tell where it came from, label it "pre-existing, not from this session" and let the user decide. Never claim it as this session's work.
-4. Read `PROJECT_STATUS.md`, `TODO.md`, `DECISIONS.md`, `PROJECT_BACKGROUND.md`, `docs/sessions/SESSION_LOG.md` and the latest session log. Review the source code, configuration, tests and hardware notes related to what changed.
+4. Read `docs/PROJECT_STATUS.md`, `docs/TODO.md`, `docs/DECISIONS.md`, `docs/PROJECT_BACKGROUND.md`, `docs/sessions/SESSION_LOG.md` and the latest session log. Review the source code, configuration, tests and hardware notes related to what changed.
 5. Write down the findings:
    - what was completed, partly done or only attempted
    - bugs, failed approaches and discoveries
@@ -38,11 +38,11 @@ Don't treat something as done just because it was discussed or attempted.
 
 ## Step 2: Update the project state
 Update every file that needs it, and only those. Don't touch files mechanically.
-- **`PROJECT_STATUS.md`:** rewrite it so it describes the **whole project as it is now**, not just this session. Cover sections 1–13, use the status words from `CLAUDE.md`, and set `**Last updated:** YYYY-MM-DD (session <log name>)` and the last local commit.
-- **`TODO.md`:** mark tasks done only with evidence, add newly found work, record blockers, and keep it consistent with the status file.
-- **`DECISIONS.md`:** add new entries (next free `D-NNN`). Update the status of changed ones. To replace a decision, mark the old one `superseded` and say why. Never delete. Only the user can make a design decision `accepted`.
-- **`PROJECT_BACKGROUND.md`:** lasting requirements, constraints, environment facts and lessons learned.
-- **`CLAUDE.md`, `README.md`, `docs/ROADMAP.md`, `steps/`:** only if instructions, structure, setup steps, workflows or the plan changed.
+- **`docs/PROJECT_STATUS.md`:** rewrite it so it describes the **whole project as it is now**, not just this session. Cover sections 1–13, use the status words from `CLAUDE.md`, and set `**Last updated:** YYYY-MM-DD (session <log name>)` and the last local commit.
+- **`docs/TODO.md`:** mark tasks done only with evidence, add newly found work, record blockers, and keep it consistent with the status file.
+- **`docs/DECISIONS.md`:** add new entries (next free `D-NNN`). Update the status of changed ones. To replace a decision, mark the old one `superseded` and say why. Never delete. Only the user can make a design decision `accepted`.
+- **`docs/PROJECT_BACKGROUND.md`:** lasting requirements, constraints, environment facts and lessons learned.
+- **`CLAUDE.md`, `README.md`, `docs/ROADMAP.md`, `docs/guides/`:** only if instructions, structure, setup steps, workflows or the plan changed.
 
 **This session's log.** Use the template in `.claude/skills/wrap/session-log-template.md` and keep every heading.
 1. Get today's date: `date +%F`.
@@ -63,10 +63,10 @@ How session identity works (a documented limitation): a session is the Claude se
 ## Step 4: Check consistency and handoff quality
 1. Run `bash .claude/scripts/check_docs.sh`. It must end with `0 failure(s)`. Fix the docs and re-run until it does. Report any warnings.
 2. Confirm each of these:
-   - [ ] `PROJECT_STATUS.md` matches the actual files and the known hardware state.
-   - [ ] `TODO.md` matches the implementation and the status file.
+   - [ ] `docs/PROJECT_STATUS.md` matches the actual files and the known hardware state.
+   - [ ] `docs/TODO.md` matches the implementation and the status file.
    - [ ] The session log describes real work and real test results.
-   - [ ] `DECISIONS.md` has every important new decision.
+   - [ ] `docs/DECISIONS.md` has every important new decision.
    - [ ] Discoveries and failed approaches are recorded.
    - [ ] Open questions are listed explicitly.
    - [ ] No unsupported claims or invented results.

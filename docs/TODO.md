@@ -23,9 +23,9 @@ Actionable tasks by priority. Keep this consistent with `PROJECT_STATUS.md`. Mar
 - [ ] **(User, optional) Pre-approve the read-only helper scripts** so `/catchup` and `/wrap` don't ask each time. Either choose "Yes, and don't ask again" when prompted, or add the allow rules listed in the 2026-10-29 session log to `.claude/settings.json`. Agents are not allowed to add these themselves.
   - *Verify:* `/catchup` runs `git_sync.sh` without a prompt.
 
-## P1: Next (Step 0, design; see `steps/00-robot-design.md`)
+## P1: Next (Step 0, design; see `docs/guides/00-robot-design.md`)
 - [ ] **(User) Measure one motor:** body diameter, total length, screw holes on the gearbox face, weight. Check for a **rear shaft stub**.
-  - *Verify:* motor table in `steps/00-robot-design.md` section 1 filled in.
+  - *Verify:* motor table in `docs/guides/00-robot-design.md` section 1 filled in.
 - [ ] **(User) Measure one wheel:** diameter, width, how it attaches to the 6 mm shaft, weight.
   - *Verify:* wheel table filled in.
 - [ ] **(User) Room survey:** floor type (carpet or hard), narrowest gap, tallest bump, low hazards, mirrors and glass.
@@ -42,13 +42,13 @@ Actionable tasks by priority. Keep this consistent with `PROJECT_STATUS.md`. Mar
   - *Verify:* D-023 updated with the user's choice.
 - [ ] **(Agent) Turn measurements into a concrete layout:** footprint, height, mass estimate, motor torque check, and the chosen lidar's mounting height.
   - *Blocked by:* measurements, drive decision and lidar decision.
-  - *Verify:* numbers recorded in `steps/00-robot-design.md` and `PROJECT_STATUS.md`.
+  - *Verify:* numbers recorded in `docs/guides/00-robot-design.md` and `PROJECT_STATUS.md`.
 - [ ] **(User + Agent) CAD model in Onshape and URDF export** (D-016).
   - *Blocked by:* drive decision.
   - *Verify:* Onshape link in the repo; URDF file committed.
 
 ## P2: Later (see `docs/ROADMAP.md`)
-- [ ] **(User) Decide the OS approach (D-013)** and complete `steps/01-laptop-setup.md`.
+- [ ] **(User) Decide the OS approach (D-013)** and complete `docs/guides/01-laptop-setup.md`.
   - *Verify:* the guide's done checklist, including the TurtleBot3 simulation driving to a goal.
 - [ ] **(User + Agent) First lidar test under ROS 2 on Linux:** `sllidar_ros2` for the S3, or Livox-SDK2 + `livox_ros_driver2` for the Mid-360, depending on D-024. Note the `192.168.1.x` address overlap with the home Wi-Fi (`PROJECT_STATUS.md` section 9).
   - *Blocked by:* the Linux + ROS 2 setup.
@@ -64,7 +64,7 @@ Actionable tasks by priority. Keep this consistent with `PROJECT_STATUS.md`. Mar
 
 ## Done
 - [x] **2026-10-26 to 27: Planning, research and step guides.**
-  - *Evidence:* `RESEARCH.md`, `steps/`, session log `2026-10-26-planning-and-research.md`.
+  - *Evidence:* `RESEARCH.md`, `docs/guides/`, session log `2026-10-26-planning-and-research.md`.
 - [x] **2026-10-29: GitHub repository created and connected.**
   - *Evidence:* `gh repo view` shows `nuhshaheer-2007/slam-robot` (private); `git ls-remote origin` and `git fetch origin` succeed.
 - [x] **2026-10-29: Agent helper scripts and push guard written and tested.**
