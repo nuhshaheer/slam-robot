@@ -18,40 +18,45 @@ Durable context that future agents should not have to rediscover. Current state 
 | Design the robot before setting up the computer | 2026-10-27 (D-015) |
 | Project name "Slam Robot"; GitHub repo `slam-robot` | 2026-10-29 (D-017) |
 | Agents never push to GitHub; the user pushes manually | 2026-10-29 (D-018) |
-| Drive configuration stays undecided until the user confirms it; currently leaning away from mecanum | 2026-10-29 (D-002) |
+| Drive configuration stays undecided until the user confirms it. Parts for two wheels plus a caster are ordered | 2026-10-29 (D-002), 2027-01-01 (D-028) |
 | The working plan is saved but not final; any part may change | 2026-12-30 (D-027) |
+| The robot runs in the user's garage | 2027-01-01 |
+| Target date January 15, 2027, but "not really a hard deadline" | 2027-01-01 |
+| The robot should run without a cable to the laptop | 2027-01-01 (D-030) |
+| Kai Nakamura's work is inspiration only; none of his code is used | 2027-01-01 (D-031) |
 
 ### Ideas under consideration (not confirmed)
-- **The working plan (D-027, tentative):** 2D SLAM and frontier exploration with the RPLIDAR S3, two wheels plus a caster, a 3D-printed shell, and the owned Pico W.
+- **The working plan (D-027, tentative):** 2D SLAM and frontier exploration with the RPLIDAR S3, two wheels plus a caster, a 3D-printed shell, the owned Pico W, and an onboard Raspberry Pi 4.
 - Autonomous frontier exploration so mapping needs no human driver (D-014, part of the working plan).
 - Exploring with the Mid-360 and 3D SLAM instead of 2D. The user described this version on 2026-12-30, then leaned back to 2D. A possible later upgrade.
 - RBE 3002-style demo phases: explore until the map is complete, return home, reach a random goal (D-014).
 - A three-way localization comparison: odometry vs. EKF vs. SLAM (D-011).
 - Simulating in Gazebo before buying hardware (D-011).
-- An optional onboard computer for untethered operation (D-022).
-- A two-wheel self-balancing robot as a possible later, separate project (D-003).
+- A separate PID project later (user, 2027-01-01). A two-wheel self-balancing robot is one idea (D-003).
 - Learning Drake (pydrake), either inside this project (motor model and PID tuning) or in a separate project (D-023). The user also has a separate reinforcement-learning project outside this repo; its details are unknown. A sibling folder named `3 - RL in Isaac Lab` (seen 2026-12-16) suggests it uses NVIDIA Isaac Lab; not confirmed by the user.
 - Using the owned Livox Mid-360 3D lidar, either later (for example a fourth position estimate from lidar-inertial odometry) or as the only lidar (D-024).
 
 ## 3. Constraints
 - **Owned hardware** (user-reported, not yet measured):
-  - 4× 12 V 200 RPM DC gearmotors (1:24, 0.5 A, 6 mm D-shaft)
+  - 4× 12 V 200 RPM DC gearmotors (1:24, 0.5 A, 6 mm D-shaft), now only for bench tests
   - 4× mecanum wheels
   - 4× L298N driver boards
   - 2× IRF520 MOSFET driver modules (one-direction on/off or PWM switches; can't reverse a motor; added 2026-11-08)
   - an Arduino (model unknown)
   - a breadboard
   - a Raspberry Pi Pico W starter kit, probably Freenove (added 2026-12-30): Pico W, an accelerometer module that looks like an MPU-6050 (label not checked), and small electronics. The useful parts are listed in `PROJECT_STATUS.md` section 4
-  - a Creality Ender 3 printer
+  - a Bambu Lab P1S printer, used for the robot's parts (2027-01-01), and an unused Creality Ender 3
+  - a microSD card, and M3 screws and nuts (2027-01-01)
   - an RPLIDAR S3 2D lidar with its Slamtec USB adapter (available since 2026-12-16; the user can keep it, 2026-12-17). The kit's extra USB-DC power cord isn't on hand.
   - a Livox Mid-360 3D lidar with a splitter cable (bare red/black power wires + Ethernet) (same dates). It was used in an office before and "not taken care of the best" (user-reported).
   - a 12 V DC adapter and a barrel-to-screw-terminal adapter for bench tests (2026-12-17; rating not reported)
 
   Both lidars passed a bench test on 2026-12-17. The working plan uses the S3 (D-024, tentative).
-- **Printer bed:** about 220 × 220 mm on a standard Ender 3 (variant unconfirmed). This limits one-piece printed frames.
-- **Budget:** buy only what each step needs (D-008). The first cable-connected version of the working plan needs roughly $140–175 of parts (estimates, `docs/ROADMAP.md`).
+- **Ordered 2027-01-01** (D-028): two 130 RPM encoder motor kits, ball casters, battery, converter, fuses and a Raspberry Pi 4 (1 GB). Details in `PROJECT_STATUS.md` section 4.
+- **Printer bed:** about 256 × 256 mm on the P1S (general knowledge, not measured). This limits one-piece printed frames.
+- **Budget:** buy only what each step needs (D-008). The first order came to about $168 before tax.
 - **Development computer:** one Windows 11 laptop (section 7). Nav2 and slam_toolbox target Ubuntu, so Linux is planned (D-013).
-- **Environment:** the user's room. The floor type (carpet vs. hard floor) is **unknown**, and it matters for the drive choice.
+- **Environment:** the user's garage, a hard floor (2027-01-01). Its size, floor cracks and Wi-Fi strength are unknown. The original goal says "room"; the garage is where the robot will be tested.
 
 ## 4. Hardware options and trade-offs
 
@@ -64,15 +69,15 @@ Durable context that future agents should not have to rediscover. Current state 
 | Two-wheel self-balancing | Impressive control project | A different robot; the lidar tilts as it rocks; risky for the lidar; doesn't serve the mapping goal (D-003) |
 
 ### Other parts (candidates, see `RESEARCH.md` for sources and prices)
-- **Motors:** keep the owned DC gearmotors with encoders and per-wheel PID (D-006). The Ender 3 steppers were considered and dropped (D-004).
-- **Encoders:** depends on whether the motors have a rear shaft stub (D-005). Use hall/magnetic quadrature encoders, not slotted disks.
+- **Motors:** two new 12 V 130 RPM gear motors with built-in encoders (D-028), with a speed PID per wheel on the Pico (D-029). The Ender 3 steppers were considered twice and dropped (D-004).
+- **Encoders:** built into the new motors (D-005).
 - **Lidar:** the RPLIDAR C1, ~$80–100, was the purchase candidate (D-009); LD19 was not cheaper in the US. The user now owns an RPLIDAR S3 (2D, 40 m range, USB-powered) and a Livox Mid-360 (3D, 9–27 V, Ethernet); both work (bench-tested 2026-12-17). Either makes the purchase unnecessary (D-024). Specs and sources: `RESEARCH.md`, "Lidars available".
-- **Microcontroller:** the owned Raspberry Pi Pico W in the working plan, or a Pico 2 / 2 W if it turns out too slow (D-010). The PIO hardware on all of them reads quadrature encoders. The owned Arduino is for bench tests.
-- **Motor drivers:** the owned L298N boards work. They drop about 2 V, which lowers top speed; that's acceptable indoors. A newer driver isn't needed. The 2 owned IRF520 MOSFET modules can't replace them: each switches one direction only, so it can't reverse a drive motor.
+- **Microcontroller:** the owned Raspberry Pi Pico W (D-029), or a Pico 2 / 2 W if it turns out too slow. The PIO hardware on all of them reads quadrature encoders. The owned Arduino is for bench tests.
+- **Motor drivers:** one owned L298N is the choice (D-029), with a Yahboom 4-channel encoder driver (about $20) as the backup. The L298N drops about 2 V, which lowers top speed; that's acceptable indoors. A newer driver isn't needed. The 2 owned IRF520 MOSFET modules can't replace them: each switches one direction only, so it can't reverse a drive motor.
 - **IMU:** MPU-6050 (~$5, or the one that is probably in the Pico kit). Fuse only its gyro turn rate; skip the magnetometer indoors. The Mid-360 has a built-in IMU (ICM40609, 200 Hz), which could replace it only if the Mid-360 goes on the robot.
-- **Power:** 3S LiPo, balance charger, 5 V 5 A buck converter, switch, fuse, LiPo voltage alarm, capacitors.
-- **Onboard computer:** optional and last (D-022). A Raspberry Pi 5 now costs about $110 for 4 GB or $175–190 for 8 GB, and needs a real 5 V 5 A supply. An Intel N150 mini PC or a Jetson are the alternatives (`RESEARCH.md`, "Onboard computer prices"). It processes data; the battery powers everything.
-- **Body:** a 3D-printed shell is the current idea (D-016). The printer bed may be too small for it in one piece.
+- **Power:** TalentCell 12 V 6000 mAh pack with its own charger and switch, 5 A fuses, and a 12 V to 5 V 3 A USB-C converter for the Pi (D-028). This replaced the planned LiPo set.
+- **Onboard computer:** a Raspberry Pi 4 (1 GB) that passes data to the laptop (D-030). To run everything on the robot later: a Raspberry Pi 5 costs about $110 for 4 GB or $175–190 for 8 GB, and needs a real 5 V 5 A supply. An Intel N150 mini PC or a Jetson are the alternatives (`RESEARCH.md`, "Onboard computer prices"). It processes data; the battery powers everything.
+- **Body:** a 3D-printed shell is the current idea (D-016). Check its size against the P1S bed once the parts are measured.
 
 ## 5. Software direction (tentative)
 ROS 2 (Jazzy on Ubuntu 24.04 proposed) with:
@@ -98,7 +103,7 @@ The full proposed plan is in `docs/ROADMAP.md`.
 
 ## 7. Development environment
 - **Laptop:** Lenovo 83LY, Intel i9-14900HX, 32 GB RAM, NVIDIA RTX 5070 Laptop GPU, 1 TB SSD (296 GB free on 2026-10-27), Windows 11 Home, UEFI + GPT. Fast Startup on. Encryption query returned "not encrypted".
-- **Tools (2026-10-29):** Git 2.54.0.windows.1 (`core.autocrlf=true`, credential manager), GitHub CLI 2.97.0 logged in as `nuhshaheer` (account renamed from `nuhshaheer-2007` before 2026-11-05), Python 3.13.9 (`python`) and 3.14.3 (`python3`), Claude Code 2.1.201 in VS Code, Git Bash 5.3. No jq. No Linux or ROS yet.
+- **Tools (2026-10-29):** Git 2.54.0.windows.1 (`core.autocrlf=true`, credential manager), GitHub CLI 2.97.0 logged in as `nuhshaheer` (account renamed from `nuhshaheer-2007` before 2026-11-05), Python 3.13.9 (`python`; 3.11.0 in Git Bash on 2027-01-01) and 3.14.3 (`python3`), Claude Code 2.1.201 in VS Code, Git Bash 5.3. No jq. No Linux or ROS yet.
 - **Laptop wired Ethernet:** Realtek PCIe GbE port (verified 2026-12-16). The Mid-360 plugs in directly. Since 2026-12-17 the port has the static IP `192.168.1.50` / `255.255.255.0`, with no gateway and no DNS. Wi-Fi is unaffected. The home Wi-Fi uses the same `192.168.1.x` range (see section 8).
 - **Lidar tools on Windows (set up 2026-12-16 and 2026-12-17):**
   - Slamtec RoboStudio, installed. The user has a Slamtec account. Its GUI lidar demo is Windows-only.
@@ -128,6 +133,13 @@ The full proposed plan is in `docs/ROADMAP.md`.
 - **GitHub rejects files over 100 MB.** The Livox Viewer zip is 123.8 MB. Keep vendor installers, archives and manuals out of Git (`.gitignore`, 2026-12-16).
 - **The Mid-360 needs its own 9–27 V supply.** Its Ethernet cable carries data only. Plugging it into a PoE (Power over Ethernet) port can damage it (User Manual). Its startup draw (18 W for ~8 s) means a 12 V supply needs 2 A or more.
 - **RPLIDAR S3 on Windows:** Windows 11 installed a CP210x driver by itself, but it was the 2007 version that froze the port; replace it with the current Silicon Labs driver (lesson above, 2026-12-17). RoboStudio 2.x's USB connect dialog has no baud-rate field (the S3 uses 1,000,000 baud). The lidar doesn't spin until software starts a scan.
+
+- **Shipping can cost more than the parts.** RobotShop wanted $30–34 and Hiwonder $25 on orders of $30–50 (user-reported, 2027-01-01). Compare totals at checkout, not item prices.
+- **Agents can't read Amazon.** Page fetches are refused, and the Chrome tool isn't allowed to open the site. Ask the user for screenshots.
+- **Delivery dates in Amazon screenshots may be for Prime members only.** Look for "Join Prime".
+- **An L298N is fine for DC motors but poor for stepper motors,** because it doesn't limit current.
+- **"TT motor" wheels and car kits don't suit this robot:** small shafts, weak motors, and usually no encoders.
+- **Check photos before explaining cables.** The TalentCell battery has a socket, so a *male* end of its splitter goes into it. The assistant first said the opposite.
 
 ## 9. History before the first recorded session
 The project started with a README written by the user before 2026-10-26: a 4-wheel mecanum SLAM robot with ROS 2, a parts list, a 10-step build order, and the odometry-vs-EKF deliverable. Its content is preserved in `docs/sessions/2026-10-26-planning-and-research.md`. Nothing earlier is known.

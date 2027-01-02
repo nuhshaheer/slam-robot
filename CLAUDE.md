@@ -1,7 +1,7 @@
 # CLAUDE.md: instructions for agents working on Slam Robot
 
 ## Project in one paragraph
-Slam Robot is a portfolio and learning project. The goal is a small mobile robot that maps the user's room with a 2D lidar (SLAM) and then navigates it on its own, using ROS 2. The headline result is a measured comparison of how well the robot knows its position: wheel odometry alone vs. sensor fusion (EKF) vs. lidar SLAM. The project is in the **planning and design stage**: no robot is built and no robot code exists yet. **The drive configuration (mecanum, two-wheel differential, or other) is undecided.** Do not assume mecanum wheels or any other unconfirmed hardware choice.
+Slam Robot is a portfolio and learning project. The goal is a small mobile robot that maps the user's room with a 2D lidar (SLAM) and then navigates it on its own, using ROS 2. The headline result is a measured comparison of how well the robot knows its position: wheel odometry alone vs. sensor fusion (EKF) vs. lidar SLAM. The project is in the **planning and design stage**: parts were ordered on 2027-01-01 (D-028), but no robot is built and no robot code exists yet. **The drive configuration isn't formally confirmed** (D-002); the ordered parts are for two wheels plus a caster. Do not assume mecanum wheels or any other unconfirmed hardware choice.
 
 ## Start of every session
 Run `/catchup`. It syncs safely from GitHub and reads the docs. If you can't run it, read in this order:

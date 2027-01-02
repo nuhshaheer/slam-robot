@@ -4,12 +4,23 @@ Actionable tasks by priority. Keep this consistent with `PROJECT_STATUS.md`. Mar
 **Owner:** User (needs the user's hands, eyes or decision), Agent, or both.
 
 ## P0: Now
-The working plan (D-027) is **tentative**. The user may change any part of it.
-- [ ] **(User) Look at the back of one motor** (or send a photo). This settles the encoder approach (D-005) and what to buy.
-  - A small circuit board with about 6 wires: it probably already has an encoder.
-  - A shaft stub: an encoder can probably be added (~$25 for two, estimate).
-  - Closed: buy two motors with encoders built in (~$60 for two, estimate).
-  - *Verify:* the answer is recorded in `docs/guides/00-robot-design.md` section 1 and D-005.
+Parts for the first robot are ordered (D-028). The target is January 15, 2027, but it isn't a hard deadline (user).
+- [ ] **(User + Agent) Bench-test the Pico W, one L298N and one old motor.** Wiring and warnings are in the header of `tools/pico_motor_test.py`.
+  1. Put MicroPython on the Pico W (the `.uf2` from micropython.org, with BOOTSEL held).
+  2. Wire it with everything unplugged, then plug in only the Pico's USB.
+  3. Send a photo of the wiring. Connect the 12 V only after it has been checked.
+  4. The agent runs the test over USB (`pyserial` is installed).
+  - *Verify:* the motor turns both ways and stops, and the script prints `RESULT: finished`. If it can't be made to work, order the Yahboom 4-channel driver as the backup (D-029).
+- [ ] **(User) Send the motor listing's wiring picture** (the third one in the listing).
+  - *Verify:* the six wires (motor +/−, encoder power, ground, A, B) are recorded in `PROJECT_STATUS.md` section 4.
+- [ ] **(User) Check what's at home:** micro-USB data cable, soldering iron or lever connectors, filament, USB-C 5 V 3 A charger, microSD card size and a way to plug it into the laptop, and whether the barrel-to-screw-terminal adapter is 5.5 × 2.1 mm.
+  - *Verify:* each item is marked as on hand or to buy in `PROJECT_STATUS.md` section 4.
+- [ ] **(User) Decide on Ubuntu next to Windows (D-013),** then follow `docs/guides/01-laptop-setup.md`. This is the longest job and doesn't need any parts.
+  - *Verify:* D-013 updated; later, the guide's done checklist, including the TurtleBot3 simulation driving to a goal.
+- [ ] **(User) Confirm the drive configuration (D-002):** two wheels plus a caster. The ordered parts are for this layout.
+  - *Verify:* D-002 marked accepted by the user.
+- [ ] **(User + Agent) Set up the Raspberry Pi 4** when it arrives (expected 2027-01-03): Ubuntu Server 24.04 without a desktop, Wi-Fi, and ROS 2 Jazzy.
+  - *Verify:* the laptop can log in over Wi-Fi, and a ROS 2 test message crosses between the two (needs ROS 2 on the laptop).
 - [ ] **(User) Check the Pico kit's accelerometer module.** Look for "GY-521" or "MPU-6050" on the board, and check that the Pico W is there.
   - *Verify:* the label is recorded in `PROJECT_STATUS.md` section 4.
 - [ ] **(Agent, next time the S3 is plugged in) Run the saved `tools/rplidar_info.ps1` end to end.** Close RoboStudio first. Command: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\rplidar_info.ps1`.
@@ -20,27 +31,23 @@ The working plan (D-027) is **tentative**. The user may change any part of it.
   - *Verify:* `/catchup` runs `git_sync.sh` without a prompt.
 
 ## P1: Next (Step 0, design; see `docs/guides/00-robot-design.md`)
-- [ ] **(User) Measure one motor:** body diameter, total length, screw holes on the gearbox face, weight. If motors with encoders are bought, measure those instead (or use their datasheet).
-  - *Verify:* motor table in `docs/guides/00-robot-design.md` section 1 filled in.
-- [ ] **(User) Measure one wheel** (the ones that will be used; two regular wheels in the working plan): diameter, width, how it attaches to the 6 mm shaft, weight.
-  - *Verify:* wheel table filled in.
-- [ ] **(User) Room survey:** floor type (carpet or hard), narrowest gap, tallest bump, low hazards, mirrors and glass.
+- [ ] **(User + Agent) Check the new motors when they arrive.** Check the wire order first. Then test that both turn, and that both encoders count up forward and down in reverse.
+  - *Blocked by:* delivery, the wiring picture, and the bench test (P0).
+  - *Verify:* counts per wheel turn measured for both motors (turn the wheel by hand 10 times) and recorded.
+- [ ] **(Agent, then both) Write and tune the wheel-speed PID on the Pico W** (D-029). It must stop the motors when commands stop arriving and when a wheel is stuck.
+  - *Blocked by:* the encoder check.
+  - *Verify:* each wheel holds a set speed on the floor under the robot's weight, with the plots saved. Pulling the USB cable stops the motors.
+- [ ] **(User) Measure the new parts:** motor diameter, length and screw holes; wheel diameter and width; caster height; battery, Pi and L298N size.
+  - *Verify:* tables in `docs/guides/00-robot-design.md` section 1 filled in.
+- [ ] **(User) Garage survey:** narrowest gap, cracks or bumps, low hazards, mirrors and glass, and the Wi-Fi strength there. The floor is hard (user, 2027-01-01).
   - *Verify:* room table filled in.
-- [ ] **(User) Printer:** Ender 3 variant and bed size; filament on hand.
-  - *Verify:* printer table filled in.
-- [ ] **(User) Confirm the drive configuration (D-002).** The working plan uses two wheels plus a caster (tentative).
-  - *Blocked by:* floor type and measurements.
-  - *Verify:* D-002 marked accepted by the user, with the reason.
-- [ ] **(User + Agent) Decide the encoder approach (D-005).**
-  - *Blocked by:* the look at the back of one motor (P0).
-  - *Verify:* D-005 updated. Encoders ordered only after the decision.
-- [ ] **(User + Agent) First Pico W test:** read the kit's accelerometer/gyro module over USB on Windows, and measure the gyro's drift while it sits still.
+- [ ] **(User + Agent) IMU check:** read the kit's accelerometer/gyro module over USB on Windows, and measure the gyro's drift while it sits still.
   - *Blocked by:* the module's label check (P0).
   - *Verify:* live readings, and a recorded drift value with how it was measured.
 - [ ] **(User) Choose whether and how to use Drake (D-023).** Options and the recommendation are in `DECISIONS.md`. Nothing to buy. First tell the agent about the separate RL project (task, simulator, progress, Windows or Linux), because Drake may fit better there. A sibling folder named `3 - RL in Isaac Lab` suggests NVIDIA Isaac Lab (seen 2026-12-16; not confirmed by the user).
   - *Verify:* D-023 updated with the user's choice.
-- [ ] **(Agent) Turn measurements into a concrete layout:** footprint, height, mass estimate, motor torque check, and the S3's mounting height. Check whether the shell fits the printer bed in one piece (D-016).
-  - *Blocked by:* measurements and the encoder decision.
+- [ ] **(Agent) Turn measurements into a concrete layout:** footprint, height, mass estimate, motor torque check, and the S3's mounting height. Check whether the base fits the P1S bed (about 256 mm) in one piece (D-016).
+  - *Blocked by:* the new parts' measurements.
   - *Verify:* numbers recorded in `docs/guides/00-robot-design.md` and `PROJECT_STATUS.md`.
 - [ ] **(User + Agent) Print one motor mount** as a fit test before designing the full shell (PETG).
   - *Blocked by:* the final motors and their measurements.
@@ -50,8 +57,6 @@ The working plan (D-027) is **tentative**. The user may change any part of it.
   - *Verify:* Onshape link in the repo; URDF file committed.
 
 ## P2: Later (see `docs/ROADMAP.md`)
-- [ ] **(User) Decide the OS approach (D-013)** and complete `docs/guides/01-laptop-setup.md`.
-  - *Verify:* the guide's done checklist, including the TurtleBot3 simulation driving to a goal.
 - [ ] **(User + Agent) First lidar test under ROS 2 on Linux:** `sllidar_ros2` for the S3. For the Mid-360 later: Livox-SDK2 + `livox_ros_driver2`, and note the `192.168.1.x` address overlap with the home Wi-Fi (`PROJECT_STATUS.md` section 9).
   - *Blocked by:* the Linux + ROS 2 setup.
   - *Verify:* the scan or point cloud shows in RViz.
@@ -115,3 +120,11 @@ The working plan (D-027) is **tentative**. The user may change any part of it.
   - *Evidence:* on 2026-12-30 `git_sync.sh` reported `up-to-date` (0 ahead, 0 behind), and `git rev-parse origin/main HEAD` gave `63f7b06` for both.
 - [x] **2026-12-30: Working plan saved as tentative (D-027),** including a tentative lidar choice (D-024: the S3, with the Mid-360 later).
   - *Evidence:* the user's request, quoted in D-027 and session log `2026-12-30-working-plan.md`. Not a final decision.
+- [x] **(User) Commit `bfc433f` (2026-12-30) pushed.**
+  - *Evidence:* on 2027-01-01 `git_sync.sh` reported `up-to-date` (0 ahead, 0 behind) with HEAD `bfc433f`.
+- [x] **2027-01-01: Parts for the first robot chosen and ordered (D-028).**
+  - *Evidence:* the user's screenshots, "yea i redered two motor kits", and "the pi i ordered comes sunday". Nothing has arrived yet.
+- [x] **2027-01-01: Encoder approach settled (D-005)** by buying motors with built-in encoders.
+  - *Evidence:* the order above. Looking at the back of an old motor is no longer needed.
+- [x] **2027-01-01: Printer known.** The user has a Bambu Lab P1S for the robot's parts.
+  - *Evidence:* user statement. Filament on hand is still unknown (P0).

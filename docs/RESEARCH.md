@@ -171,6 +171,31 @@ Looked up when the user considered making the project 3D lidar exploration with 
 - [linorobot2_hardware](https://www.github.com/linorobot/linorobot2_hardware) supports the Pico and Pico 2 (with PIO encoders) and the MPU-6050. It doesn't support Wi-Fi to the microcontroller. The [hippo5329 fork wiki](https://github.com/hippo5329/linorobot2_hardware/wiki) calls its Pico W code experimental and untested. So plan on USB, and test it.
 - A [GY-521 lesson from a similar Pico W kit](https://ultimate-starter-kit-for-pico-w.readthedocs.io/en/latest/2.Python_Tutorial/5.3_gy521_module.html) shows reading the module in Python.
 
+## Parts search (checked 2027-01-01)
+Prices change quickly. Amazon pages couldn't be opened, so Amazon facts come from search summaries or the user's screenshots.
+
+**Motors with encoders**
+| Option | Price | Notes |
+|---|---|---|
+| SatcOp / Garosa-type 65 mm wheel kit, 12 V (**bought**, 130 RPM) | $17.20 each | Kit with wheel, coupling and bracket. [Same type of kit](https://www.amazon.co.uk/Encoder-Mounting-Bracket-Magnetic-Reduction/dp/B07WP3Y5CS). A [buying guide](https://microcontrollerslab.com/best-geared-dc-motors-buying-guide/) says two-signal Hall encoder; torque and counts not listed |
+| [XiaoR GEEK 25 mm, 1:45](https://www.amazon.com/XiaoR-Motor-Encoder-100RPM-Ratio/dp/B0FFMK7CLT) | not seen | Useful as a comparison: 130 RPM no-load, 6 kg·cm stall, 3 A or less stall, 11 pulses per motor turn, 4 mm D-shaft |
+| [Yahboom 520, 205 RPM](https://www.robotshop.com/products/yahboom-yahboom-520-dc-gear-motor-with-encoder-205rpm156-motorbracketcouplingrubber-tire) | $11.90 each | 1:56, 8.3 kg·cm stall, 4 A stall, 6 mm D-shaft. $30–34 shipping at RobotShop |
+| [Hiwonder 520](https://www.hiwonder.com/products/hall-encoder-dc-geared-motor) | $19.99 for two | 1:60, 170 RPM, 3.2 A stall. $25 shipping; no wheels or brackets |
+| [DFRobot FIT0186](https://www.dfrobot.com/product-634.html) | $16.50 each | 7 A stall, too much for small drivers |
+
+**Motor driver boards**
+- [Yahboom 4-channel driver](https://www.robotshop.com/products/yahboom-4-channel-encoder-motor-drive-module-separate-module), $19: reads encoders and runs PID itself, 4 A per motor, USB serial or I2C. One person's [ROS 2 bridge for it](https://dev.to/shaifurcodes/building-a-ros-2-hardware-bridge-for-yahboom-520-motor-drivers-without-serial-conflicts-cmb). This is the backup (D-029).
+- [Maker-ESP32](https://github.com/nulllaborg/maker-esp32) and its [Pro version](https://github.com/nulllaborg/maker-esp32-pro) (encoder pins): ESP32 plus motor driver, 6–16 V. You write the PID.
+- Yahboom Robot Expansion Board: built-in IMU and Pi power. [OrbiBot](https://github.com/jewel-nath/orbibot) uses the V3.0 with a Pi 5, ROS 2 Jazzy, lidar SLAM and Nav2, after replacing its firmware. Close to this project and worth reading.
+
+**Ender 3 parts (D-004, dropped)**
+- Steppers: sellers list about 0.4 N·m and 0.8–1 A. They need current-limiting drivers such as the TMC2209. Without encoders, skipped steps go unnoticed.
+- The mainboard has stepper drivers built in and could take movement commands over USB. The listings found say 24 V input. No example of driving a robot this way was found, so smoothness is unknown.
+
+**Raspberry Pi 4, 1 GB:** list price $35. PiShop and Adafruit were sold out; SparkFun listed $45; CanaKit came to $60 with shipping (user-reported); Amazon $71.49 (bought).
+
+**Kai Nakamura's [slam_robot](https://github.com/KaiNakamura/slam_robot)** (MIT): ROS 2 Jazzy, slam_toolbox and Nav2 on a simulated TurtleBot3. Read, not run. Inspiration only (D-031).
+
 ## Other references
 - `mecanum_drive_controller` in ros2_controllers (Jazzy): [docs.ros.org](https://docs.ros.org/en/jazzy/p/mecanum_drive_controller/__PACKAGE.html)
 - PIO quadrature decoding on the Pico: [MicroPython forum thread](https://forum.micropython.org/viewtopic.php?p=66659), [PicoEncoder library](https://reference.arduino.cc/reference/en/libraries/picoencoder)

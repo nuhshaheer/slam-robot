@@ -2,9 +2,9 @@
 
 **Goal:** a design you can build. That means a chosen drive configuration, real dimensions, where every part goes, a weight estimate, and a CAD model that exports straight into the simulator (Step 2).
 **Time:** a few evenings. **Cost:** $0.
-**Status:** Planned. Waiting on the measurements in section 1.
+**Status:** Planned. The parts were ordered on 2027-01-01 (D-028). Waiting for them to arrive, then the measurements in section 1.
 
-The drive configuration is **not final** (`../DECISIONS.md`, D-002). The working plan saved on 2026-12-30 (D-027, tentative) is two wheels plus a caster, a 3D-printed shell, and the RPLIDAR S3 on top. This guide covers both main options, a 2-wheel differential drive with a caster and a 4-wheel layout, until the choice is made. Sources for everything below are in [RESEARCH.md](../RESEARCH.md) under "Robot design references."
+The drive configuration is **not formally confirmed** (`../DECISIONS.md`, D-002), but the ordered parts are for two wheels plus a caster, with a 3D-printed shell and the RPLIDAR S3 on top (D-027, D-028). This guide covers both main options, a 2-wheel differential drive with a caster and a 4-wheel layout, until the choice is made. Sources for everything below are in [RESEARCH.md](../RESEARCH.md) under "Robot design references."
 
 ---
 
@@ -12,17 +12,28 @@ The drive configuration is **not final** (`../DECISIONS.md`, D-002). The working
 
 The design can't be finished without these numbers. Use a ruler or calipers, and a kitchen scale. Write "unknown" rather than guessing.
 
-**Motors** (measure one)
+**Motors** (measure one of the new 130 RPM encoder motors, not the old ones)
 | What | Value |
 |---|---|
 | Body diameter | |
 | Total length, front face to back (including gearbox and encoder, if any) | |
 | Output shaft length | |
 | Screw holes on the gearbox face (count, spacing, size) | |
-| Back of the motor: encoder board with ~6 wires, shaft stub, or closed? (decides encoders, D-005) | |
+| Order of the six wires (motor +/−, encoder power, ground, A, B) | |
 | Weight | |
 
-**Wheels you own: mecanum** (measure one, in case they're used)
+**New wheels** (from the motor kits; the seller says 65 mm)
+| What | Value |
+|---|---|
+| Diameter, with the robot's weight on it | |
+| Width | |
+
+**Caster** (seller's numbers: 24 mm tall, 44 mm base, four 4 mm holes 36 mm apart)
+| What | Value |
+|---|---|
+| Height | |
+
+**Wheels you own: mecanum** (only if they're used)
 | What | Value |
 |---|---|
 | Diameter | |
@@ -31,10 +42,10 @@ The design can't be finished without these numbers. Use a ruler or calipers, and
 | Rollers on ball bearings or plain bushings? (bearings strafe better) | |
 | Weight | |
 
-**Your room**
+**The garage** (test area)
 | What | Value |
 |---|---|
-| Floor type (hard or carpet). The biggest input to the drive decision | |
+| Floor type (hard or carpet). The biggest input to the drive decision | Hard (garage floor, user, 2027-01-01) |
 | Narrowest gap the robot must fit through | |
 | Tallest bump to cross (door threshold, rug edge) | |
 | Low things that stick out near the floor (office chair base, bed frame rails, cables, shoes) | |
@@ -44,7 +55,7 @@ The design can't be finished without these numbers. Use a ruler or calipers, and
 **Printer**
 | What | Value |
 |---|---|
-| Ender 3 variant and bed size (standard is 220 × 220 mm) | |
+| Printer and bed size | Bambu Lab P1S, about 256 × 256 mm (not measured) |
 | Filament on hand (PLA, PETG, …) | |
 
 ---
@@ -72,9 +83,9 @@ Decide with the floor type and the measurements in hand. Record the user's choic
 | R3 | Lidar is the **highest point**, centered, with a clear 360° view | Anything above the lidar (cables, a Pi, standoffs) blocks part of the scan |
 | R4 | Lidar as **low** as possible (aim for a scan plane around 15–20 cm) | A 2D lidar sees one horizontal slice. Everything below it is invisible, so lower is safer |
 | R5 | Clears your tallest threshold or rug edge | Small wheels and casters get stuck on edges |
-| R6 | Battery comes out without taking the robot apart. Switch, fuse and USB ports are reachable | A LiPo is charged outside the robot. You'll reflash the Pico hundreds of times |
+| R6 | Battery comes out without taking the robot apart. Switch, fuse and USB ports are reachable | You'll take the battery out to charge it. You'll reflash the Pico hundreds of times |
 | R7 | Robot center marked underneath, with a straight front edge | Step 13 measures end-point error against tape marks, so you need an exact point to measure from |
-| R8 | Every printed part fits the printer bed | Standard Ender 3 is 220 × 220 mm |
+| R8 | Every printed part fits the printer bed | The P1S bed is about 256 × 256 mm |
 
 **2WD + caster only**
 
@@ -100,7 +111,7 @@ Two decks in both cases, like the TurtleBot3 and most linorobot2 builds.
 **Side view (both)**
 ```
               [ LIDAR ]               <- highest point, scan plane ~15-20 cm
-   ================================   <- top deck: Pico, buck converter, IMU (at the center), onboard computer later
+   ================================   <- top deck: Pico, buck converter, IMU (at the center), Raspberry Pi 4
    ||         standoffs          ||
    ================================   <- bottom deck: battery (low), motor driver(s), switch + fuse
 ```
@@ -130,7 +141,7 @@ Two decks in both cases, like the TurtleBot3 and most linorobot2 builds.
                  BACK
 ```
 
-**Rough size.** Motors sit end to end across the width, so width ≈ 2 × (wheel width + motor length) + a gap. With typical 37 mm gearmotors (~70 mm long, an estimate until measured), expect roughly 250–280 mm wide. That's similar to a TurtleBot3 Waffle (281 × 306 mm). Replace these with real numbers after section 1. **This matters for the printed shell:** 250–280 mm is wider than a 220 mm printer bed, so a one-piece round base fits only if the motors are short. Otherwise split the shell or offset the motors.
+**Rough size.** Motors sit end to end across the width, so width ≈ 2 × (wheel width + motor length) + a gap. With typical 37 mm gearmotors (~70 mm long, an estimate until measured), expect roughly 250–280 mm wide. That's similar to a TurtleBot3 Waffle (281 × 306 mm). Replace these with real numbers after section 1. **This matters for the printed shell:** the P1S bed is about 256 mm. The ordered motors look smaller than the 37 mm type, so a one-piece base may fit. Otherwise split the shell or offset the motors.
 
 ---
 
@@ -140,7 +151,7 @@ Two decks in both cases, like the TurtleBot3 and most linorobot2 builds.
 | Option | Pros | Cons |
 |---|---|---|
 | A. Flat plates + printed brackets (fallback; recommended before 2026-12-30) | Stiff, flat, cheap (plywood or acrylic, ~$10). Plates can be bigger than the print bed | Need a saw and drill |
-| **B. 3D-printed shell** (current idea, user 2026-12-30, not final) | No saw or drill. Electronics sit inside, and it looks finished | If it's wider than the 220 mm bed, it must be split, and seams flex |
+| **B. 3D-printed shell** (current idea, user 2026-12-30, not final) | No saw or drill. Electronics sit inside, and it looks finished | If it's wider than the printer bed (about 256 mm), it must be split, and seams flex |
 | C. Aluminum extrusion frame | Very stiff, adjustable | Costs more, heavier |
 
 **If the shell is printed,** it needs:
@@ -150,7 +161,7 @@ Two decks in both cases, like the TurtleBot3 and most linorobot2 builds.
 - vents near the L298N, which gets hot
 - a flat, firm spot for the IMU near the center
 
-Settle the motors first (D-005), then print one motor mount as a fit test before the full base.
+Measure the new motors first, then print one motor mount as a fit test before the full base.
 
 ### Keeping every wheel on the floor (4-wheel layouts only)
 | Option | How it works | Verdict |
@@ -195,11 +206,11 @@ Weigh what you have and fill in the last column. Estimates are typical values fo
 | Gearmotor (37 mm class) | 2 (2WD) or 4 | ~170 g | |
 | Wheels | 2 or 4 | depends on size | |
 | Caster (2WD) | 1–2 | ~20–50 g | |
-| 3S LiPo (2200–5000 mAh) | 1 | 180–400 g | |
+| TalentCell 12 V 6000 mAh battery | 1 | unknown, weigh it | |
 | RPLIDAR S3 | 1 | unknown, weigh it | |
 | Pico, L298N board(s), buck converter, IMU, wiring | — | ~100–150 g total | |
 | Plates, standoffs, printed parts | — | 500–800 g total | |
-| Onboard computer + cooler (later, optional) | 1 | ~70 g | |
+| Raspberry Pi 4 | 1 | ~50 g | |
 | **Total** | | **~1.5–3 kg** | |
 
 Once the motor specs and layout are known, check that the motors can move this weight with headroom.
@@ -229,7 +240,7 @@ Design and test around these. Team 15 hit some of them too.
 ## Before printing anything
 - [ ] Section 1 tables filled in
 - [ ] Drive configuration decided by the user and recorded (D-002)
-- [ ] Encoder approach decided (D-005) and encoders ordered
+- [x] Encoder approach decided (D-005) and encoders ordered (built into the new motors, 2027-01-01)
 - [ ] Footprint fits the narrowest gap with margin (R1)
 - [ ] Turning circle fits tight spots (R2)
 - [ ] Center of mass where the chosen layout needs it (Onshape shows it under mass properties)

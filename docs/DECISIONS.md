@@ -31,6 +31,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Recommendation history:** 2026-10-26, before the portfolio goal was stated, the assistant recommended 2WD for simplicity. Later that day, after the user stated the portfolio goal, it recommended mecanum on a hard floor and 2WD on carpet. Neither recommendation was accepted.
 - **Blocked on:** floor type and wheel/motor measurements (`docs/guides/00-robot-design.md`), then the user's choice.
 - **Update 2026-12-30:** the working plan (D-027) uses a 2-wheel differential drive with a caster. The user agreed to save that plan but said "nothing final", so the status stays tentative. The assistant's reasons: simplest layout, works on carpet and hard floors, and needs only two encoders.
+- **Update 2027-01-01:** the user chose the garage (hard floor) as the test area and ordered two motor-and-wheel kits plus ball casters (D-028), which fits only this layout. The user hasn't said in words that the drive type is final, so the status stays tentative until they do.
 
 ### D-003: Two-wheel self-balancing robot with lidar
 - **Date:** 2026-10-26
@@ -44,6 +45,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - It doesn't serve the mapping goal.
 - **Alternatives considered:** Build it as a second robot later, reusing the firmware, IMU, lidar and ROS setup.
 - **Evidence:** Engineering reasoning (geometry and control), not tested.
+- **Update 2027-01-01:** user: "im sure we can do a differnet PID project in the future sometime". The assistant suggested this robot for that. Not decided.
 
 ### D-004: Use the Ender 3's stepper motors as drive motors
 - **Date:** 2026-10-26
@@ -52,10 +54,11 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Context and reasoning:** Superseded the same day after the user stated the portfolio and learning goal. DC motors with encoders teach closed-loop PID, which is more job-relevant. The printer is also needed to print the chassis.
 - **Alternatives considered:** DC gearmotors with encoders (D-006).
 - **Evidence:** Reasoning only.
+- **Update 2027-01-01:** reconsidered, because the user now has a Bambu Lab P1S and the Ender 3 sits unused. Two versions were looked at: the steppers with separate TMC2209 drivers, and reusing the printer's own mainboard over USB. Dropped by the user: "i think im gonna dodge the ender 3 idea it just seems like more work than its cut out to be". Notes in RESEARCH.md, "Parts search".
 
 ### D-005: Encoder approach
 - **Date:** 2026-10-26
-- **Status:** proposed (blocked on the rear-shaft check)
+- **Status:** accepted (the user ordered two motors with built-in encoders, 2027-01-01; D-028)
 - **Decision / question:** How to get wheel rotation feedback for the owned gearmotors?
 - **Context and reasoning:** If the motor has a rear shaft stub, add magnetic hall quadrature encoders (~$50 for 4, estimate). If not, buy matching gearmotors with built-in hall encoders (~$120, estimate), with the same body and a 6 mm D-shaft so the wheels still fit.
 - **Alternatives considered:** Slotted optical disks (rejected as too coarse; lidarbot replaced them). Stepper motors (D-004, superseded).
@@ -64,14 +67,16 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - a small circuit board with about 6 wires: it probably already has an encoder
   - a shaft stub: an encoder can probably be added
   - closed: buy motors with built-in encoders
+- **Update 2027-01-01:** settled by buying two new motors with built-in encoders. The back of the old motors no longer needs checking.
 
 ### D-006: Keep DC gearmotors with encoders and per-wheel speed PID; the Ender 3 stays a printer
 - **Date:** 2026-10-26
-- **Status:** proposed
+- **Status:** superseded by D-028 (new motors) and D-029 (speed control)
 - **Decision / question:** Drive with the owned 12 V DC gearmotors plus encoders, with a speed PID loop per wheel on the microcontroller.
 - **Context and reasoning:** Closed-loop motor control is a core learning goal and is job-relevant. The motors are already owned, and the printer is needed for the chassis.
 - **Alternatives considered:** Ender 3 steppers (D-004).
 - **Evidence:** Reasoning. linorobot2 uses the same pattern (PID gains Kp 0.6, Ki 0.8, Kd 0.5 as a starting point).
+- **Correction 2027-01-01:** calling PID "a core learning goal" was the assistant's reading. The user asked "was the PID ever really even part of the praoject?" It was the assistant's proposal, never a stated requirement. It stays in the plan because DC motors need it to hold a steady speed.
 
 ### D-007: Project purpose is portfolio and learning
 - **Date:** 2026-10-26
@@ -102,7 +107,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 
 ### D-010: Microcontroller and quantity
 - **Date:** 2026-10-26
-- **Status:** tentative
+- **Status:** superseded by D-029 (the owned Pico W)
 - **Decision / question:** One Raspberry Pi Pico 2 or Pico 2 W (a second as an optional spare), not the original "Pico 2 W ×2–3".
 - **Context and reasoning:** One Pico can run all motors, encoders (via PIO) and the IMU. linorobot2 runs everything on one board. Wi-Fi micro-ROS is not recommended on the Pico.
 - **Alternatives considered:** The owned Arduino (limited interrupt pins for 4 quadrature encoders; kept for bench tests). ESP32.
@@ -139,6 +144,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 - **Context and reasoning:** Nav2 and slam_toolbox are built for Ubuntu. WSL2 works, but USB passthrough for the microcontroller and lidar adds hassle. Ubuntu 26.04 + ROS 2 Lyrical is the fallback if the new laptop hardware needs a newer kernel.
 - **Alternatives considered:** WSL2. Linux only. Ubuntu 26.04 + Lyrical.
 - **Evidence:** Laptop check (2026-10-27). Official install docs (`docs/guides/01-laptop-setup.md`).
+- **Update 2027-01-01:** this is now the next decision needed, since the laptop runs all the mapping and navigation (D-030). The user was asked whether installing Ubuntu next to Windows is OK and hasn't answered yet.
 
 ### D-014: Demo phases, mission manager and autonomous exploration
 - **Date:** 2026-10-27; updated 2026-12-30
@@ -181,6 +187,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - needs: a lid that unscrews, a battery door, openings for USB and the power switch, vents near the L298N, PETG for the motor mounts
   - **Open problem: size.** The design guide estimates 250–280 mm across for two typical 37 mm gearmotors end to end, which is wider than a 220 mm bed. If the real motors are that long, the shell must be split into pieces or the motors offset. Measure first.
   - Don't design the shell until the motors are settled (D-005), because motors with encoders may be a different size. Print one motor mount as a fit test before the full base.
+- **Update 2027-01-01:** the user has a Bambu Lab P1S (bed about 256 × 256 mm), and the ordered motors look smaller than the 37 mm type assumed above. A one-piece base is more likely to fit. Measure the parts when they arrive. The caster needs a printed holder or spacer to match its height to the wheels.
 
 ### D-017: Project name and repository
 - **Date:** 2026-10-29
@@ -233,7 +240,7 @@ History note: entries dated before 2026-10-26 come from the user's original READ
 
 ### D-022: Raspberry Pi 5 is optional and bought last
 - **Date:** 2026-10-26
-- **Status:** proposed
+- **Status:** superseded by D-030
 - **Decision / question:** Start tethered to the laptop. Buy an onboard computer only when untethered operation is needed.
 - **Context and reasoning:** Pi 5 prices rose in 2026 (4 GB about $110, 8 GB about $175 as of April 2026, against the README's ~$80 estimate). It needs a real 5 V 5 A supply, or its USB ports (and the lidar) are limited to 600 mA.
 - **Alternatives considered:** Buy the Pi 5 at the start. Use another onboard computer.
@@ -346,4 +353,60 @@ History note: entries dated before 2026-10-26 come from the user's original READ
   - **3D lidar exploration with the Mid-360 as the main lidar.** Looks feasible: FAST-LIO2 has a ROS 2 Jazzy version with a Mid-360 profile (RESEARCH.md, "3D lidar exploration option"). It would flatten the 3D map to 2D for navigation. Set aside for now as slower and harder to start with, not rejected.
   - **4-wheel mecanum** (D-002): no wheels to buy, but four encoders and more tuning.
 - **Evidence:** Both lidars' bench tests (2026-12-17). Web checks on 2026-12-30 (RESEARCH.md). Nothing in this plan has been built or simulated.
-- **Next:** check the back of one motor for an encoder or shaft stub, then measure (`docs/TODO.md`).
+- **Next:** check the back of one motor for an encoder or shaft stub, then measure (`docs/TODO.md`). *(No longer needed; see the update.)*
+- **Update 2027-01-01:** parts chosen and ordered (D-028). Changes to the plan: new motors with encoders, an onboard Raspberry Pi 4 from the start instead of a USB cable to the laptop (D-030), and the garage as the test area. The plan as a whole stays tentative.
+
+### D-028: Parts for the first robot
+- **Date:** 2027-01-01
+- **Status:** accepted (the user bought them)
+- **Decision / question:** Which parts to buy? Bought, from the user's screenshots and messages:
+  - 2× SatcOp 12 V encoder gear motor kits, 130 RPM, each with a 65 mm wheel, coupling and bracket
+  - PlusRoc 1-inch ball casters (4-pack, one needed)
+  - TalentCell 12 V 6000 mAh battery with charger
+  - PlusRoc 12 V to 5 V 3 A USB-C converter
+  - KOLACEN inline fuse holders with 5 A fuses
+  - Raspberry Pi 4, 1 GB
+
+  Details and prices: `PROJECT_STATUS.md` section 4. About $168 before tax.
+- **Context and reasoning:**
+  - 130 RPM with 65 mm wheels gives about 0.44 m/s at most (calculated). Mapping needs about 0.2–0.3 m/s. A 500 RPM version was rejected as too fast and too weak.
+  - Shipping decided the store. RobotShop wanted $30–34 and Hiwonder $25 for small orders.
+  - The ready-made battery replaces the planned LiPo, balance charger and voltage alarm.
+  - The Pi cost about twice its list price, but it arrives on 2027-01-03, and the cheaper stores were sold out or not much cheaper with shipping. User: "i think im good with 70 its fine".
+- **Alternatives considered:** Yahboom 520 motors and driver from RobotShop (about $73 with shipping). Hiwonder 520 motors. Add-on encoders for the old motors. Ready-made Arduino car kits (no encoders seen, weak motors). Ender 3 steppers (D-004). Notes in RESEARCH.md, "Parts search".
+- **Evidence:** The user's screenshots and statements. Nothing has arrived or been tested. The motors' ratio, encoder counts, torque and stall current are unknown.
+
+### D-029: Motor control with the owned Pico W and one L298N
+- **Date:** 2027-01-01
+- **Status:** accepted (user: "ok id say we go with the pico and l298n")
+- **Decision / question:** Which board drives the motors and holds their speed steady? The owned Pico W reads the encoders and runs our own speed PID. One owned L298N powers both motors.
+- **Context and reasoning:**
+  - It costs nothing and can be tested before the new motors arrive.
+  - The L298N suits DC motors. Its weak points are a drop of about 2 V, about 2 A per channel, and no useful current limit, so the firmware must stop a stuck motor.
+  - The MicroPython bench test is a first check only. The language for the final firmware isn't decided.
+- **Alternatives considered:**
+  - Yahboom 4-channel driver (about $20): reads encoders and runs PID by itself. The assistant's first choice, and the **backup** if the bench test fails.
+  - Maker-ESP32: same work as the Pico route, but it has to be bought.
+  - Yahboom Robot Expansion Board V4.0: adds an IMU, but its speed control seems made for Yahboom's own robots.
+  - Relay modules and the IRF520 modules: can't do both directions and smooth speed.
+- **Evidence:** Reasoning and product pages. The bench test hasn't been run on hardware.
+
+### D-030: Onboard Raspberry Pi 4 passes data; the laptop does the heavy work
+- **Date:** 2027-01-01
+- **Status:** accepted (the user bought the Pi; the split of work is the assistant's proposal and is untested)
+- **Decision / question:** How does the robot run without a cable? A Raspberry Pi 4 (1 GB) on the robot reads the S3 and talks to the Pico over USB. It sends the data over Wi-Fi to the laptop, which runs SLAM, navigation and exploration.
+- **Context and reasoning:**
+  - Replaces D-022 (start tethered, buy a Pi 5 last).
+  - 1 GB should be enough to pass data along, with Ubuntu Server (no desktop). Running everything on the robot would need 4 GB or more.
+  - If the Wi-Fi drops, the motors must stop.
+  - Garage Wi-Fi strength is unknown. A hotspot from the laptop is the fallback.
+- **Alternatives considered:** USB cable to the laptop (the previous plan). Raspberry Pi 3 (slower, needs a different power plug). Pi 5.
+- **Evidence:** Reasoning only.
+
+### D-031: Kai Nakamura's projects are inspiration only
+- **Date:** 2027-01-01
+- **Status:** accepted (user)
+- **Decision / question:** User: "we dont need to use his code at all. but he can be a source of inspiration". No code from his repositories is copied into this project, and he gets credit as an inspiration.
+- **Context and reasoning:** The exploration node and firmware are meant to be self-written (D-007, D-014).
+- **Alternatives considered:** Building on his ROS 2 Jazzy repository, which is MIT-licensed.
+- **Evidence:** User statement. Link in RESEARCH.md, "Parts search".

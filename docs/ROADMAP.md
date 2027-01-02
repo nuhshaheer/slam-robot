@@ -1,10 +1,25 @@
 # Roadmap: Slam Robot (proposed build plan)
 
-**Status: Planned.** Nothing below is built yet. This is the proposed plan (D-011, D-014, D-015). What actually exists is in `PROJECT_STATUS.md`.
-**Working plan (D-027, tentative; the user said "nothing final"):** 2D SLAM and frontier exploration with the owned RPLIDAR S3, two wheels plus a caster, a 3D-printed shell, the owned Pico W, and the laptop connected by USB at first. The Livox Mid-360 and 3D SLAM are a possible later upgrade.
+**Status: Planned.** Nothing below is built yet; the first parts were ordered on 2027-01-01 (D-028). This is the proposed plan (D-011, D-014, D-015). What actually exists is in `PROJECT_STATUS.md`.
+**Working plan (D-027, tentative; the user said "nothing final"):** 2D SLAM and frontier exploration with the owned RPLIDAR S3, two wheels plus a caster, a 3D-printed shell, the owned Pico W with an L298N (D-029), and a Raspberry Pi 4 on the robot that passes data to the laptop over Wi-Fi (D-030). The Livox Mid-360 and 3D SLAM are a possible later upgrade.
 **The drive configuration isn't final** (D-002). Steps marked *(mecanum only)* or *(2WD only)* apply only if that layout is chosen.
 
 Get a rough version of each step working end to end before polishing it. Both RBE 3002 write-ups (`RESEARCH.md`) say fitting the pieces together was the hardest part.
+
+## Target dates (Tentative)
+The user's target is January 15, 2027, "not really a hard deadline". These dates are estimates and assume the motors arrive by January 6.
+
+| Date | Goal |
+|---|---|
+| Jan 1–2 | One old motor spinning from the Pico W (Step 4 check) |
+| Jan 2–5 | Ubuntu and ROS 2 on the laptop, the Pi set up, exploring in simulation (Steps 1–2), base designed |
+| Jan 6 | New motors holding a steady speed (Step 5) |
+| Jan 7–8 | Driving from the keyboard (Step 6) |
+| Jan 9–10 | First garage map, driven by hand (Steps 9–10) |
+| Jan 11–13 | Driving and exploring by itself (Steps 11–12) |
+| Jan 14–15 | Video and write-up |
+
+After that: odometry calibration, IMU and EKF, and the measured comparison (Steps 7, 8 and 13).
 
 ## The measured result (deliverable)
 How well does the robot know where it is, and how much does combining sensors help? Three estimates are compared against tape marks on the floor:
@@ -26,33 +41,29 @@ How well does the robot know where it is, and how much does combining sensors he
 - The GitHub repo
 
 ## Buy in stages (D-008)
-Buy each item only when its step comes up. Prices are estimates from October 2026; check before buying.
+Buy each item only when its step comes up.
 
-| Step | Item | Est. cost | Notes |
+**Bought 2027-01-01 (D-028), about $168 before tax:** two 130 RPM encoder motor kits with wheels and brackets, ball casters, a TalentCell 12 V battery with charger, a 12 V to 5 V USB-C converter, fuses with holders, and a Raspberry Pi 4 (1 GB). Prices and details: `PROJECT_STATUS.md` section 4.
+
+| Step | Still to get, if not on hand | Est. cost | Notes |
 |---|---|---|---|
-| Done | 12 V DC adapter (2 A or more) + 5.5 × 2.1 mm barrel-to-screw-terminal adapter | — | The user had both on 2026-12-17 and used them for the Mid-360 bench test (rating not reported). Also useful for later bench tests |
-| Later, optional | Canned air + lens tissue or lens cloth | not price-checked | To clean the Mid-360's optical window (warning `0x1040002`, 2026-12-17), when that lidar is used again |
-| 0 | 2 encoders, or 2 motors with encoders built in | ~$25 or ~$60 | Depends on the back of the owned motors (D-005). Double this for a 4-wheel layout |
-| 0 | *(2WD only)* 2 rubber wheels + caster | ~$15 | Or print them |
-| 3 | PETG filament (if none on hand), M3 standoffs and screws | ~$15, filament not price-checked | 3D-printed shell (D-016). The fallback is plywood or acrylic plates, about the same cost |
-| 3 | *(4-wheel layouts only)* 2 skate bearings + bolt | ~$5 | Pivoting axle so all wheels touch the floor |
-| 4 | 3S LiPo battery | ~$30 | |
-| 4 | LiPo balance charger | ~$30 | A LiPo can't be charged without one |
-| 4 | Power switch, fuse, XT60 connectors, LiPo voltage alarm | ~$15 | Safety; over-draining a LiPo ruins it |
-| With an onboard computer | 5 V buck converter rated for 5 A | ~$10–15 | Not needed while the laptop powers the Pico W and the S3 over USB |
-| 4 | Capacitors (220–470 µF), wire, terminals | ~$10 | |
+| 0–1 | USB-C charger, 5 V 3 A | not price-checked | To set up the Pi before the battery arrives |
+| 3 | PLA or PETG filament | not price-checked | PETG for the motor mounts |
+| 4 | Micro-USB data cable, lever connectors or solder, wire | not price-checked | Check at home first |
+| 4, optional | Switch rated 5 A or more at 12 V DC | not price-checked | Cuts motor power by hand |
+| 4, backup | Yahboom 4-channel encoder motor driver | ~$20 | Only if the Pico and L298N don't work out (D-029) |
 | 8 | MPU-6050 IMU | ~$5 | Only if the Pico kit's accelerometer module isn't one |
-| Last, optional | Raspberry Pi 5 + microSD + active cooler | ~$130+ (4 GB); the 8 GB board alone is $175–190 | Only to run without the laptop (D-022). An Intel N150 mini PC is the alternative |
+| Later, optional | Canned air + lens tissue or lens cloth | not price-checked | To clean the Mid-360's optical window, when that lidar is used again |
+| Later, optional | Computer with 4 GB or more | see `RESEARCH.md` | Only to run without the laptop |
 
-Rough total for the first cable-connected version: **$140–175** (two wheels, two encoders, battery parts; filament not included).
-**Already owned:** RPLIDAR S3, Pico W, gearmotors, L298N boards, 3D printer.
+**Already owned:** RPLIDAR S3, Pico W, L298N boards, old gearmotors for bench tests, Bambu Lab P1S, 12 V adapter, barrel-to-screw-terminal adapter.
 **Not buying in this plan:** the RPLIDAR C1, a Pico 2, new motor drivers (the owned L298Ns work), stepper drivers, a magnetometer, extra Picos, depth cameras.
 
 ## Build order
 
 ### 0. Design the robot (free)
 - Measure the motors, wheels, room and printer.
-- Decide the drive configuration (D-002) and the encoder approach (D-005).
+- Confirm the drive configuration (D-002). The encoder approach is settled (D-005).
 - Pick the layout (tentative: a 3D-printed shell, D-016):
   - battery low and centered, electronics inside
   - lidar on the lid as the highest point, as low as practical
@@ -65,6 +76,7 @@ Rough total for the first cable-connected version: **$140–175** (two wheels, t
 
 ### 1. Set up the laptop (free)
 - Ubuntu 24.04 + ROS 2 Jazzy (D-013), and a clone of the GitHub repo.
+- On the Raspberry Pi 4: Ubuntu Server 24.04 (no desktop) + ROS 2 Jazzy (D-030).
 - Guide: [guides/01-laptop-setup.md](guides/01-laptop-setup.md)
 - Done when: Nav2's TurtleBot3 simulation drives itself to a goal you click.
 
@@ -82,7 +94,8 @@ Rough total for the first cable-connected version: **$140–175** (two wheels, t
 - *(mecanum only)* Wheels must go on so the rollers form an X seen from above, or it can't strafe.
 - Each L298N drives 2 motors. Remove the ENA/ENB jumpers so the Pico can control speed with PWM.
 - Shared ground between the Pico and the drivers.
-- Motors run straight off the battery. The laptop powers the Pico W and the S3 over USB at first; an onboard computer later runs off the buck converter. Capacitors on every power line.
+- Motors run off the battery through a 5 A fuse. The Pi runs off the 12 V to 5 V converter on its own 5 A fuse, and powers the Pico W and the S3 over USB. The wiring plan is in `PROJECT_STATUS.md` section 3.
+- First check, before the new motors arrive: `tools/pico_motor_test.py` with one old motor.
 - Power encoders at 3.3 V where possible (the Pico's pins need 3.3 V signals).
 - Done when: every motor spins both ways from a simple test.
 
